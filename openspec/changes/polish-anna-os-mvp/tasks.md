@@ -62,12 +62,12 @@
 
 ## 6. Performance & Deployment
 
-- [ ] 6.1 Выполнить ограниченный статический аудит eager/lazy imports и route/component splitting; указать потенциально тяжёлые зависимости и их фактические границы импорта, не заявляя непроверенные bundle-size результаты.
-- [ ] 6.2 Проверить импорт Yet Another React Lightbox, Captions/Zoom plugins и CSS: не загружается ли Lightbox в root/обычных маршрутах до взаимодействия; предлагать lazy loading только при конкретном подтверждённом улучшении без усложнения архитектуры.
-- [ ] 6.3 Просмотреть реальные изображения: lazy loading ниже первого экрана, существующие форматы и размеры, meaningful alt, width/height либо aspect-ratio; не выдумывать media metadata и не менять ресурсы без обоснования.
-- [ ] 6.4 Статически сверить загрузку web fonts и fallback, повторные рендеры на очевидных горячих путях и доступность Boot (skip, keyboard, reduced motion, длительность, отсутствие блокировки); не добавлять memoization без конкретной причины.
-- [ ] 6.5 Обновить GitHub Actions build/upload интеграцию под статический Framework output, сохранив push в `main`, `workflow_dispatch`, Node.js 26, `npm ci`, pinned Action SHA и официальные Pages Actions.
-- [ ] 6.6 Обновить только затронутую техническую документацию и инструкции по запуску/typegen/deploy; сверить их с scripts/config без запуска запрещённых локальных проверок.
+- [x] 6.1 Выполнить ограниченный статический аудит eager/lazy imports и route/component splitting; указать потенциально тяжёлые зависимости и их фактические границы импорта, не заявляя непроверенные bundle-size результаты.
+- [x] 6.2 Проверить импорт Yet Another React Lightbox, Captions/Zoom plugins и CSS: не загружается ли Lightbox в root/обычных маршрутах до взаимодействия; предлагать lazy loading только при конкретном подтверждённом улучшении без усложнения архитектуры.
+- [x] 6.3 Просмотреть реальные изображения: lazy loading ниже первого экрана, существующие форматы и размеры, meaningful alt, width/height либо aspect-ratio; не выдумывать media metadata и не менять ресурсы без обоснования.
+- [x] 6.4 Статически сверить загрузку web fonts и fallback, повторные рендеры на очевидных горячих путях и доступность Boot (skip, keyboard, reduced motion, длительность, отсутствие блокировки); не добавлять memoization без конкретной причины.
+- [x] 6.5 Обновить GitHub Actions build/upload интеграцию под статический Framework output, сохранив push в `main`, `workflow_dispatch`, Node.js 26, `npm ci`, pinned Action SHA и официальные Pages Actions.
+- [x] 6.6 Обновить только затронутую техническую документацию и инструкции по запуску/typegen/deploy; сверить их с scripts/config без запуска запрещённых локальных проверок.
 
 ## 7. Final Review и пользовательская приёмка
 

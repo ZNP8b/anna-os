@@ -1,32 +1,12 @@
-import { useRef, useState } from "react";
+import { Suspense, lazy, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Link } from "react-router";
-import Lightbox from "yet-another-react-lightbox";
-import Captions from "yet-another-react-lightbox/plugins/captions";
-import Zoom from "yet-another-react-lightbox/plugins/zoom";
-import "yet-another-react-lightbox/styles.css";
-import "yet-another-react-lightbox/plugins/captions.css";
 import { portfolio } from "../../content/portfolio";
 import type { Project } from "../../content/types";
 import { publicAssetUrl } from "../../shared/publicAssetUrl";
 import styles from "./ProjectCase.module.css";
 
-const lightboxPlugins = [Captions, Zoom];
-const lightboxLabels = {
-  Previous: "Предыдущее изображение",
-  Next: "Следующее изображение",
-  Close: "Закрыть просмотр",
-  Slide: "Изображение",
-  Carousel: "Галерея изображений",
-  Lightbox: "Просмотр изображения",
-  "Photo gallery": "Галерея изображений",
-  "{index} of {total}": "{index} из {total}",
-  Caption: "Подпись",
-  "Show captions": "Показать подписи",
-  "Hide captions": "Скрыть подписи",
-  "Zoom in": "Увеличить",
-  "Zoom out": "Уменьшить",
-};
+const ProjectLightbox = lazy(() => import("./ProjectLightbox"));
 
 type Props = {
   project: Project;
@@ -44,6 +24,7 @@ export function ProjectCase({
   onSelectProject,
 }: Props) {
   const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [hasOpenedLightbox, setHasOpenedLightbox] = useState(false);
   const [activeSlide, setActiveSlide] = useState(0);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
@@ -76,6 +57,7 @@ export function ProjectCase({
   }));
   const openLightbox = (index: number) => {
     setActiveSlide(index);
+    setHasOpenedLightbox(true);
     setLightboxOpen(true);
   };
 
@@ -297,25 +279,20 @@ export function ProjectCase({
         )}
       </nav>
 
-      <Lightbox
-        open={lightboxOpen}
-        close={() => setLightboxOpen(false)}
-        index={activeSlide}
-        slides={lightboxSlides}
-        plugins={lightboxPlugins}
-        labels={lightboxLabels}
-        captions={{ descriptionTextAlign: "start", descriptionMaxLines: 6 }}
-        animation={
-          prefersReducedMotion
-            ? { fade: 0, swipe: 0, navigation: 0 }
-            : { fade: 180, swipe: 250, navigation: 180 }
-        }
-        on={{
-          view: ({ index }) => setActiveSlide(index),
-          exited: () => triggerRef.current?.focus(),
-        }}
-        className={styles.lightbox}
-      />
+      {hasOpenedLightbox && (
+        <Suspense fallback={null}>
+          <ProjectLightbox
+            open={lightboxOpen}
+            close={() => setLightboxOpen(false)}
+            index={activeSlide}
+            slides={lightboxSlides}
+            prefersReducedMotion={prefersReducedMotion ?? false}
+            onView={setActiveSlide}
+            onExited={() => triggerRef.current?.focus()}
+            className={styles.lightbox}
+          />
+        </Suspense>
+      )}
     </motion.article>
   );
 }

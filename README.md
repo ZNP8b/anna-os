@@ -5,7 +5,7 @@
 Главный референс: https://henryheffernan.com/
 
 ## Статус
-Разрабатывается MVP v0.1. Визуальный Desktop Shell готов. Технологический стек Window Manager согласован и установлен; сам менеджер окон и приложения ещё не реализованы.
+Разрабатывается MVP v0.1: Desktop Shell, Window Manager, четыре portfolio-приложения и статические standalone-маршруты реализованы. Остались production-проверка GitHub Pages и пользовательская приёмка.
 
 ## Документация
 - [PROJECT.md](PROJECT.md) — концепция и границы MVP.
@@ -16,15 +16,15 @@
 - `openspec/` — спецификации и изменения после инициализации OpenSpec.
 
 ## Разработка
-Стек: Node.js 26 LTS, React 19, TypeScript strict, Vite, React Router, CSS Modules, Zustand, react-rnd, Motion, react-use-measure, usehooks-ts, lucide-react и clsx. Версии зависимостей зафиксированы в `package.json` и `package-lock.json`.
+Стек: Node.js 26 LTS, React 19, TypeScript strict, Vite, React Router Framework Mode, CSS Modules, Zustand, react-rnd, Motion, react-use-measure, usehooks-ts, lucide-react и clsx. Версии зависимостей зафиксированы в `package.json` и `package-lock.json`.
 
 Команды:
 - `nvm use` — использовать версию Node.js из `.nvmrc`.
 - `npm ci` — установить зависимости по lockfile.
-- `npm run dev` — запустить Vite dev-сервер.
-- `npm run build` — проверить типы и собрать приложение.
+- `npm run dev` — запустить React Router Framework dev-сервер.
+- `npm run typecheck` — сгенерировать route types и проверить TypeScript.
+- `npm run build` — проверить типы, выполнить Framework build/prerender и подготовить Pages output в `build/client`, включая `404.html`.
 - `npm run lint` — запустить ESLint.
-- `npm run typecheck` — проверить TypeScript.
 - `npm test` — однократно запустить тесты.
 - `npm run test:watch` — запустить тесты в watch-режиме.
 
@@ -41,11 +41,11 @@
 
 Файлы проекта храните локально в `public/assets/portfolio/`, указывайте путь от корня сайта (например, `/assets/portfolio/example.svg`), фактические размеры и описательный русский `alt`. Пути к локальным файлам из `public/`, включая будущие PDF, автоматически учитывают deployment base path при отображении. Не используйте чужие или демонстрационные композиции как реальные работы. У каждой демо-записи и демо-медиа сохраняйте `isDemo: true`; снимайте эту отметку только после замены на предоставленный и согласованный материал. Пока факты не предоставлены, оставляйте nullable-поля пустыми (`null`), а коллекции — пустыми, не придумывая биографию, контакты, опыт, образование, достижения или результаты. `storyId` необязателен и служит только ссылкой на возможный будущий сценарий.
 
-Standalone-разделы приложения используют обычные URL `/about`, `/resume`, `/works`, `/works/:slug` и `/contacts`. Пока это SPA без сгенерированных HTML для отдельных маршрутов: хостинг должен поддерживать history fallback для прямого открытия и обновления deep link. GitHub Pages не предоставляет настраиваемые rewrite rules, поэтому пробное развёртывание гарантирует загрузку приложения по корневому адресу, но не прямую загрузку или обновление этих deep links. SSG/prerendering маршрутов и проектов остаётся отдельной задачей этапа 05; redirect-обход через `404.html` не используется.
+Standalone-разделы приложения используют обычные URL `/about`, `/resume`, `/works`, `/works/:slug` и `/contacts`. React Router Framework prerender создаёт отдельные HTML-документы для фиксированных маршрутов и существующих проектов; неизвестные URL обслуживаются отдельным `404.html`, а не SPA redirect/fallback. Production-доступность прямых ссылок и корректный HTTP 404 требуют проверки после публикации.
 
 ## Пробное развёртывание на GitHub Pages
 
-Workflow `.github/workflows/deploy.yml` собирает сайт на Node.js 26 и публикует `dist` при push в `main`; его также можно запустить вручную во вкладке **Actions**. Для первого запуска откройте **Settings → Pages**, выберите **GitHub Actions** в **Build and deployment → Source**, затем отправьте изменения в `main`. Сайт репозитория `anna-os` будет доступен по адресу <https://znp8b.github.io/anna-os/>. Локальная команда `npm run dev` по-прежнему работает с корневым base path.
+Workflow `.github/workflows/deploy.yml` собирает Framework-приложение на Node.js 26 и публикует `build/client` через GitHub Pages Actions при push в `main`; его также можно запустить вручную во вкладке **Actions**. Для первого запуска откройте **Settings → Pages**, выберите **GitHub Actions** в **Build and deployment → Source**, затем отправьте изменения в `main`. Сайт репозитория `anna-os` будет доступен по адресу <https://znp8b.github.io/anna-os/>. В production используется base path `/anna-os/`, а в development — корневой путь `/`.
 
 Инструкции: [Vite — Deploying a Static Site](https://vite.dev/guide/static-deploy#github-pages) и [GitHub Pages — custom workflows](https://docs.github.com/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
 
