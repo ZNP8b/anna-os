@@ -31,7 +31,11 @@ export function Desktop() {
   ]);
 
   return (
-    <main className={styles.frame} aria-label="Рабочий стол AnnaOS">
+    <main
+      className={styles.frame}
+      aria-label="Рабочий стол AnnaOS"
+      data-boot-part="desktop-shell"
+    >
       <SystemBar />
       <section
         className={styles.workspace}
@@ -39,7 +43,12 @@ export function Desktop() {
         aria-label="Рабочая область"
       >
         <DesktopIcons />
-        <img className={styles.mascot} src={mascotUrl} alt="" />
+        <img
+          className={styles.mascot}
+          src={mascotUrl}
+          alt=""
+          data-boot-part="mascot"
+        />
         <WindowManager />
       </section>
       <DesktopDock hidden={layoutMode === "mobile" && activeAppId !== null} />

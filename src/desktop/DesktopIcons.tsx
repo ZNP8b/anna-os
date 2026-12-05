@@ -30,7 +30,7 @@ export function DesktopIcons() {
 
   return (
     <div className={styles.grid} data-shell-chrome>
-      {desktopIcons.map((icon) => {
+      {desktopIcons.map((icon, index) => {
         const isMinimized = instances[icon.kind]?.isMinimized ?? false;
 
         return (
@@ -41,6 +41,8 @@ export function DesktopIcons() {
               tileButtons.current[icon.kind] = element ?? undefined;
             }}
             type="button"
+            data-boot-part="shortcut"
+            data-boot-shortcut={index + 1}
             aria-label={
               isMinimized ? `${icon.label}, свернуто` : icon.label
             }

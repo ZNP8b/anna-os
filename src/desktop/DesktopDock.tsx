@@ -26,6 +26,7 @@ export function DesktopDock({ hidden = false }: { hidden?: boolean }) {
     <div
       className={`${styles.dock} ${hidden ? styles.hidden : ""}`}
       data-shell-chrome
+      data-boot-part="dock"
       aria-hidden="true"
     >
       {dockApps.map((app) => (
