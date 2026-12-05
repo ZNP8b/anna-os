@@ -1,6 +1,6 @@
 import { Suspense, lazy, useRef, useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Link } from "react-router";
+import { Link, useNavigationType } from "react-router";
 import { portfolio } from "../../content/portfolio";
 import type { Project } from "../../content/types";
 import { publicAssetUrl } from "../../shared/publicAssetUrl";
@@ -29,7 +29,11 @@ export function ProjectCase({
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const prefersReducedMotion = useReducedMotion();
   const reduceMotion = prefersReducedMotion ?? false;
-  const entryOffset = reduceMotion ? 0 : 8;
+  const navigationType = useNavigationType();
+  const shouldAnimateEntry =
+    navigationMode !== "standalone" || navigationType !== "POP";
+  const entryOffset = reduceMotion || !shouldAnimateEntry ? 0 : 8;
+  const entryOpacity = reduceMotion || !shouldAnimateEntry ? 1 : 0;
   const transitionDuration = reduceMotion ? 0 : 0.2;
   const projectIndex = projects.findIndex((item) => item.id === project.id);
   const previousProject =
@@ -65,7 +69,7 @@ export function ProjectCase({
     <motion.article
       className={styles.page}
       aria-labelledby="case-title"
-      initial={{ opacity: reduceMotion ? 1 : 0, y: entryOffset }}
+      initial={{ opacity: entryOpacity, y: entryOffset }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: transitionDuration, ease: "easeOut" }}
     >
@@ -106,8 +110,8 @@ export function ProjectCase({
             width={project.cover.width}
             height={project.cover.height}
             initial={{
-              opacity: reduceMotion ? 1 : 0,
-              scale: reduceMotion ? 1 : 0.99,
+              opacity: entryOpacity,
+              scale: reduceMotion || !shouldAnimateEntry ? 1 : 0.99,
             }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: transitionDuration, ease: "easeOut" }}
@@ -168,8 +172,8 @@ export function ProjectCase({
                     height={image.height}
                     loading="lazy"
                     initial={{
-                      opacity: reduceMotion ? 1 : 0,
-                      scale: reduceMotion ? 1 : 0.99,
+                      opacity: entryOpacity,
+                      scale: reduceMotion || !shouldAnimateEntry ? 1 : 0.99,
                     }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ duration: transitionDuration, ease: "easeOut" }}

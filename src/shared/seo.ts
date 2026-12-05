@@ -1,4 +1,3 @@
-import type { MetaFunction } from "react-router";
 import {
   projectHasVisibleDemo,
   routeHasVisibleDemo,
@@ -16,7 +15,7 @@ type SocialImage = {
 type RouteMetadataOptions = {
   title: string;
   description: string;
-  pathname: string;
+  pathname?: string;
   image?: SocialImage;
   structuredData?: Record<string, string>;
   noIndex?: boolean;
@@ -30,17 +29,19 @@ export function createRouteMetadata({
   structuredData,
   noIndex = false,
 }: RouteMetadataOptions) {
-  const canonical = publicUrl(pathname);
+  const canonical = pathname ? publicUrl(pathname) : undefined;
 
   return [
     { title },
     { name: "description", content: description },
-    { tagName: "link", rel: "canonical", href: canonical },
+    ...(canonical
+      ? [{ tagName: "link", rel: "canonical", href: canonical }]
+      : []),
     { property: "og:type", content: "website" },
     { property: "og:site_name", content: "AnnaOS" },
     { property: "og:title", content: title },
     { property: "og:description", content: description },
-    { property: "og:url", content: canonical },
+    ...(canonical ? [{ property: "og:url", content: canonical }] : []),
     ...(noIndex ? [{ name: "robots", content: "noindex, follow" }] : []),
     ...(structuredData ? [{ "script:ld+json": structuredData }] : []),
     { name: "twitter:card", content: image ? "summary_large_image" : "summary" },
@@ -163,10 +164,12 @@ export function createProjectMetadata(project: Project) {
   });
 }
 
-export const notFoundMetadata: MetaFunction = () =>
-  createRouteMetadata({
+export function createNotFoundMetadata() {
+  return createRouteMetadata({
     title: "Страница не найдена — AnnaOS",
     description: "Запрошенная страница не найдена.",
-    pathname: "/404",
     noIndex: true,
   });
+}
+
+export const notFoundMetadata = createNotFoundMetadata;

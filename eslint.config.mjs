@@ -8,6 +8,9 @@ export default tseslint.config(
   {
     ignores: ["dist/**", "coverage/**"],
   },
+  {
+    ignores: [".react-router/**"],
+  },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   reactHooks.configs.flat.recommended,
@@ -26,6 +29,18 @@ export default tseslint.config(
       "react-refresh/only-export-components": [
         "warn",
         { allowConstantExport: true },
+      ],
+    },
+  },
+  {
+    files: ["src/routes/*.tsx"],
+    rules: {
+      "react-refresh/only-export-components": [
+        "warn",
+        {
+          allowConstantExport: true,
+          allowExportNames: ["meta"],
+        },
       ],
     },
   },

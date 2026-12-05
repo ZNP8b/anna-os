@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Link } from "react-router";
+import { Link, useNavigationType } from "react-router";
 import { portfolio } from "../../content/portfolio";
 import { publicAssetUrl } from "../../shared/publicAssetUrl";
 import type { Project } from "../../content/types";
@@ -29,7 +29,12 @@ export function WorksApp({
   navigationMode?: "window" | "standalone";
 }) {
   const prefersReducedMotion = useReducedMotion() ?? false;
-  const entryOffset = prefersReducedMotion ? 0 : 8;
+  const navigationType = useNavigationType();
+  const shouldAnimateEntry =
+    navigationMode !== "standalone" || navigationType !== "POP";
+  const entryOffset = prefersReducedMotion || !shouldAnimateEntry ? 0 : 8;
+  const entryOpacity =
+    prefersReducedMotion || !shouldAnimateEntry ? 1 : 0;
   const transitionDuration = prefersReducedMotion ? 0 : 0.18;
   const [selectedCategory, setSelectedCategory] =
     useState<CategoryFilter>("all");
@@ -65,7 +70,7 @@ export function WorksApp({
     <motion.section
       className={styles.page}
       aria-labelledby="works-title"
-      initial={{ opacity: prefersReducedMotion ? 1 : 0, y: entryOffset }}
+      initial={{ opacity: entryOpacity, y: entryOffset }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: transitionDuration, ease: "easeOut" }}
     >
@@ -142,7 +147,7 @@ export function WorksApp({
                 className={`${styles.project} ${styles[getProjectLayout(index)]}`}
                 key={project.id}
                 initial={{
-                  opacity: prefersReducedMotion ? 1 : 0,
+                  opacity: entryOpacity,
                   y: entryOffset,
                 }}
                 animate={{ opacity: 1, y: 0 }}

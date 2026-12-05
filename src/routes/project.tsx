@@ -1,18 +1,17 @@
-import type { MetaFunction } from "react-router";
+import type { Route } from "./+types/project";
 import { PortfolioRoutePage } from "../pages/PortfolioRoutePage";
 import { portfolio } from "../content/portfolio";
-import { createProjectMetadata } from "../shared/seo";
+import {
+  createNotFoundMetadata,
+  createProjectMetadata,
+} from "../shared/seo";
 
-export const meta: MetaFunction = ({ params }) => {
+export const meta: Route.MetaFunction = ({ params }) => {
   const project = portfolio.projects.find((item) => item.slug === params.slug);
 
   return project
     ? createProjectMetadata(project)
-    : [
-        { title: "Проект не найден — AnnaOS" },
-        { name: "description", content: "Запрошенный проект не найден." },
-        { name: "robots", content: "noindex, follow" },
-      ];
+    : createNotFoundMetadata();
 };
 
 export default function ProjectRoute() {
