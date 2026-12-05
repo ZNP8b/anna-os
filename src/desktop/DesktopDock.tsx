@@ -21,9 +21,12 @@ const dockApps: DockApp[] = [
   { name: "PDF Reader", mark: "PDF", tone: "pdf" },
 ];
 
-export function DesktopDock() {
+export function DesktopDock({ hidden = false }: { hidden?: boolean }) {
   return (
-    <div className={styles.dock} aria-hidden="true">
+    <div
+      className={`${styles.dock} ${hidden ? styles.hidden : ""}`}
+      aria-hidden="true"
+    >
       {dockApps.map((app) => (
         <span
           className={`${styles.app} ${styles[app.tone]}`}

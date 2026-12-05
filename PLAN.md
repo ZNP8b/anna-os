@@ -1,12 +1,12 @@
 # AnnaOS — дорожная карта
 
-Этот файл содержит только крупные этапы, не дублирует tasks.md OpenSpec. Каждый этап — отдельное изменение, если не согласовано иначе. Статус всех этапов: запланированы.
+Этот файл содержит только крупные этапы, не дублирует tasks.md OpenSpec. Каждый этап — отдельное изменение, если не согласовано иначе. Этап 03 завершён; остальные запланированы.
 
 | ID | OpenSpec change | Результат |
 |---|---|---|
 | 01 | bootstrap-anna-os | Vite scaffold, TypeScript strict, базовые маршруты и Intro-заглушка, инструменты качества, dev/build |
 | 02 | build-anna-os-desktop | Утверждённый визуальный shell, маскот, четыре значка, Dock-заглушки, responsive layout |
-| 03 | add-window-manager | Открытие, закрытие, фокус, drag, minimize/restore, maximize, mobile fullscreen |
+| 03 | implement-window-manager | Zustand store, desktop drag/resize windows, mobile app mode, фокус и сохранение состояния между режимами |
 | 04 | add-portfolio-apps | Четыре приложения, демо-контент, /resume и /works, повторное использование данных |
 | 05 | polish-mvp | UX, a11y, responsive review, smoke tests, исправления, актуальный README |
 

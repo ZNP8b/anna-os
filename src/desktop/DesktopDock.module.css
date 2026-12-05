@@ -1,5 +1,7 @@
 .dock {
   grid-row: 3;
+  position: relative;
+  z-index: 3;
   display: grid;
   width: max-content;
   max-width: min(580px, calc(100% - 2rem));
@@ -14,6 +16,11 @@
   border-radius: var(--radius-dock);
   background: var(--color-surface);
   box-shadow: var(--shadow-dock);
+}
+
+.hidden {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .app {

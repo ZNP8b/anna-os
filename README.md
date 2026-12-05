@@ -5,7 +5,7 @@
 Главный референс: https://henryheffernan.com/
 
 ## Статус
-Разрабатывается MVP v0.1. Реализуется визуальный desktop shell; менеджер окон и приложения ещё не реализованы.
+Разрабатывается MVP v0.1. Визуальный Desktop Shell готов. Технологический стек Window Manager согласован и установлен; сам менеджер окон и приложения ещё не реализованы.
 
 ## Документация
 - [PROJECT.md](PROJECT.md) — концепция и границы MVP.
@@ -16,7 +16,7 @@
 - `openspec/` — спецификации и изменения после инициализации OpenSpec.
 
 ## Разработка
-Стек текущего этапа: Node.js 26 LTS, React, TypeScript strict, Vite, React Router и CSS Modules. Для оконного менеджера и будущих UI-элементов зависимости будут выбраны в соответствующих изменениях.
+Стек: Node.js 26 LTS, React 19, TypeScript strict, Vite, React Router, CSS Modules, Zustand, react-rnd, Motion, react-use-measure, usehooks-ts, lucide-react и clsx. Версии зависимостей зафиксированы в `package.json` и `package-lock.json`.
 
 Команды:
 - `nvm use` — использовать версию Node.js из `.nvmrc`.

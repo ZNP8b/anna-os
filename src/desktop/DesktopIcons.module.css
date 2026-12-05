@@ -15,12 +15,24 @@
   align-content: start;
   gap: var(--space-2);
   min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--color-foreground);
+  font: inherit;
   text-align: center;
   transition: transform 160ms ease;
+  cursor: pointer;
+}
+
+.item:focus-visible {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 4px;
+  border-radius: 8px;
 }
 
 .icon {
+  position: relative;
   display: grid;
   width: var(--desktop-icon-size);
   aspect-ratio: 1;
@@ -28,6 +40,17 @@
   border-radius: var(--radius-icon);
   box-shadow: var(--shadow-tile);
   flex: none;
+}
+
+.minimizedIndicator {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--color-desktop);
+  border-radius: 50%;
+  background: var(--color-accent-strong);
 }
 
 .icon svg {

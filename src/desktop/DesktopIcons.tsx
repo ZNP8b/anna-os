@@ -1,4 +1,6 @@
 import styles from "./DesktopIcons.module.css";
+import { useEffect, useRef } from "react";
+import { useWindowStore } from "../windows/windowStore";
 
 type DesktopIcon = {
   label: string;
@@ -13,19 +15,49 @@ const desktopIcons: DesktopIcon[] = [
 ];
 
 export function DesktopIcons() {
+  const activeAppId = useWindowStore((state) => state.activeAppId);
+  const instances = useWindowStore((state) => state.instances);
+  const previousActiveAppId = useRef(activeAppId);
+  const tileButtons = useRef<Partial<Record<DesktopIcon["kind"], HTMLButtonElement>>>({});
+
+  useEffect(() => {
+    if (previousActiveAppId.current !== null && activeAppId === null) {
+      tileButtons.current[previousActiveAppId.current]?.focus();
+    }
+    previousActiveAppId.current = activeAppId;
+  }, [activeAppId]);
+
   return (
     <div className={styles.grid}>
-      {desktopIcons.map((icon) => (
-        <div className={styles.item} key={icon.kind}>
-          <span
-            className={`${styles.icon} ${styles[icon.kind]}`}
-            aria-hidden="true"
+      {desktopIcons.map((icon) => {
+        const isMinimized = instances[icon.kind]?.isMinimized ?? false;
+
+        return (
+          <button
+            className={styles.item}
+            key={icon.kind}
+            ref={(element) => {
+              tileButtons.current[icon.kind] = element ?? undefined;
+            }}
+            type="button"
+            aria-label={
+              isMinimized ? `${icon.label}, свернуто` : icon.label
+            }
+            onClick={() => useWindowStore.getState().open(icon.kind)}
           >
-            <DesktopIconGlyph kind={icon.kind} />
-          </span>
-          <span className={styles.label}>{icon.label}</span>
-        </div>
-      ))}
+            <span
+              className={`${styles.icon} ${styles[icon.kind]}`}
+              aria-hidden="true"
+            >
+              <DesktopIconGlyph kind={icon.kind} />
+              {isMinimized && (
+                <span className={styles.minimizedIndicator} aria-hidden="true" />
+              )}
+            </span>
+            <span className={styles.label}>{icon.label}</span>
+          </button>
+        );
+      })}
     </div>
   );
 }
