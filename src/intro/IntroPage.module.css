@@ -21,6 +21,34 @@
   color: var(--color-foreground);
 }
 
+.skip {
+  position: absolute;
+  z-index: 1;
+  bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  right: max(var(--space-4), env(safe-area-inset-right));
+  min-height: 2.75rem;
+  padding: 0 var(--space-4);
+  border: 1px solid rgb(81 66 94 / 16%);
+  border-radius: 999px;
+  background: rgb(247 239 248 / 82%);
+  color: var(--color-foreground);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+.skip:hover {
+  border-color: var(--color-accent);
+  background: var(--color-surface);
+}
+
+.skip:focus-visible {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 3px;
+}
+
 .backdrop {
   position: absolute;
   z-index: -1;
@@ -31,6 +59,7 @@
 }
 
 .finished {
+  visibility: hidden;
   pointer-events: none;
 }
 
@@ -140,8 +169,19 @@
     padding-inline: var(--space-4);
   }
 
+  .skip {
+    bottom: max(var(--space-3), env(safe-area-inset-bottom));
+    right: max(var(--space-3), env(safe-area-inset-right));
+  }
+
   .navigation {
     gap: var(--space-1) var(--space-3);
     margin-top: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skip {
+    transition: none;
   }
 }

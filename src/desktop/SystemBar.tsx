@@ -12,15 +12,19 @@ const timeFormatter = new Intl.DateTimeFormat("ru-RU", {
 });
 
 export function SystemBar() {
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
+    const frameId = window.requestAnimationFrame(() => setNow(Date.now()));
     const intervalId = window.setInterval(() => setNow(Date.now()), 30_000);
 
-    return () => window.clearInterval(intervalId);
+    return () => {
+      window.cancelAnimationFrame(frameId);
+      window.clearInterval(intervalId);
+    };
   }, []);
 
-  const currentDate = new Date(now);
+  const currentDate = now === null ? null : new Date(now);
 
   return (
     <header className={styles.bar} data-shell-chrome>
@@ -30,8 +34,14 @@ export function SystemBar() {
         </span>
         <span>AnnaOS</span>
       </p>
-      <time className={styles.date} dateTime={currentDate.toISOString()}>
-        {dateFormatter.format(currentDate)} · {timeFormatter.format(currentDate)}
+      <time
+        className={styles.date}
+        dateTime={currentDate?.toISOString()}
+        aria-label={currentDate ? undefined : "Время загружается"}
+      >
+        {currentDate
+          ? `${dateFormatter.format(currentDate)} · ${timeFormatter.format(currentDate)}`
+          : "—"}
       </time>
     </header>
   );

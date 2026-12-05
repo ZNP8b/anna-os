@@ -11,7 +11,7 @@ import {
 import mascotUrl from "./assets/mascot.svg";
 import styles from "./Desktop.module.css";
 
-export function Desktop() {
+export function Desktop({ introActive = false }: { introActive?: boolean }) {
   const [workspaceRef, workspaceBounds] = useMeasure();
   const workspaceSize = useWindowStore((state) => state.workspaceSize);
   const activeAppId = useWindowStore((state) => state.activeAppId);
@@ -34,7 +34,10 @@ export function Desktop() {
     <main
       className={styles.frame}
       aria-label="Рабочий стол AnnaOS"
+      aria-hidden={introActive}
       data-boot-part="desktop-shell"
+      inert={introActive}
+      tabIndex={-1}
     >
       <SystemBar />
       <section
