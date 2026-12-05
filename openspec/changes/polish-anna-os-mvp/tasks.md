@@ -24,11 +24,11 @@
 
 ## 2. Window Polish
 
-- [ ] 2.1 Поменять ориентиры `defaultSize` в единственном существующем источнике начальной геометрии registry (сейчас поле называется `initialBounds`): About 900×700, Works 1100×800, Contacts 650×480, Resume 950×800 CSS px; не вводить вторую схему и не выносить размеры в компоненты приложений.
-- [ ] 2.2 Статически подтвердить reuse существующего workspace geometry bounds для окон, стартующих больше доступной области, сохраняя достижимые заголовок и controls.
-- [ ] 2.3 Подтвердить по Window Manager lifecycle, что drag, resize, maximize, minimize и restore продолжают работать, а открытый экземпляр сохраняет пользовательские normal bounds при активации/minimize/restore.
-- [ ] 2.4 Подтвердить, что maximize ограничен рабочей областью между системными зонами и не перекрывает Dock, а mobile full-screen presentation сохраняется и не затирает desktop geometry.
-- [ ] 2.5 Подтвердить независимость Window Manager от состава/реализации приложений и отсутствие изменений вне согласованных geometry defaults.
+- [x] 2.1 Поменять ориентиры `defaultSize` в единственном существующем источнике начальной геометрии registry (сейчас поле называется `initialBounds`): About 900×700, Works 1100×800, Contacts 650×480, Resume 950×800 CSS px; не вводить вторую схему и не выносить размеры в компоненты приложений.
+- [x] 2.2 Статически подтвердить reuse существующего workspace geometry bounds для окон, стартующих больше доступной области, сохраняя достижимые заголовок и controls.
+- [x] 2.3 Подтвердить по Window Manager lifecycle, что drag, resize, maximize, minimize и restore продолжают работать, а открытый экземпляр сохраняет пользовательские normal bounds при активации/minimize/restore.
+- [x] 2.4 Подтвердить, что maximize ограничен рабочей областью между системными зонами и не перекрывает Dock, а mobile full-screen presentation сохраняется и не затирает desktop geometry.
+- [x] 2.5 Подтвердить независимость Window Manager от состава/реализации приложений и отсутствие изменений вне согласованных geometry defaults.
 
 ## 3. SSG & Routing — Framework Migration
 
