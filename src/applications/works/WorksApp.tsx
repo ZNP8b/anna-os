@@ -2,6 +2,7 @@ import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { Link } from "react-router-dom";
 import { portfolio } from "../../content/portfolio";
+import { publicAssetUrl } from "../../shared/publicAssetUrl";
 import type { Project } from "../../content/types";
 import { ProjectCase } from "./ProjectCase";
 import styles from "./WorksApp.module.css";
@@ -119,7 +120,7 @@ export function WorksApp({
               <>
                 <img
                   className={styles.cover}
-                  src={project.cover.src}
+                  src={publicAssetUrl(project.cover.src)}
                   alt={project.cover.alt}
                   width={project.cover.width}
                   height={project.cover.height}

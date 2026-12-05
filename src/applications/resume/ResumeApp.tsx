@@ -1,4 +1,5 @@
 import { portfolio } from "../../content/portfolio";
+import { publicAssetUrl } from "../../shared/publicAssetUrl";
 import styles from "./ResumeApp.module.css";
 
 export function ResumeApp() {
@@ -31,7 +32,7 @@ export function ResumeApp() {
               Печать
             </button>
             {portfolio.resumePdf && (
-              <a href={portfolio.resumePdf} download>
+              <a href={publicAssetUrl(portfolio.resumePdf)} download>
                 Скачать PDF
               </a>
             )}

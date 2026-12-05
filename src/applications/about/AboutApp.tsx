@@ -2,6 +2,7 @@ import { useContext } from "react";
 import { Link } from "react-router-dom";
 import { AppActionsContext } from "../AppActions";
 import { portfolio } from "../../content/portfolio";
+import { publicAssetUrl } from "../../shared/publicAssetUrl";
 import styles from "./AboutApp.module.css";
 
 type Props = {
@@ -33,7 +34,7 @@ export function AboutApp({ navigationMode = "window" }: Props) {
         <figure className={styles.portrait}>
           {profile.image ? (
             <img
-              src={profile.image.src}
+              src={publicAssetUrl(profile.image.src)}
               alt={profile.image.alt}
               width={profile.image.width}
               height={profile.image.height}

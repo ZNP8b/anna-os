@@ -8,6 +8,7 @@ import "yet-another-react-lightbox/styles.css";
 import "yet-another-react-lightbox/plugins/captions.css";
 import { portfolio } from "../../content/portfolio";
 import type { Project } from "../../content/types";
+import { publicAssetUrl } from "../../shared/publicAssetUrl";
 import styles from "./ProjectCase.module.css";
 
 const lightboxPlugins = [Captions, Zoom];
@@ -62,7 +63,7 @@ export function ProjectCase({
   );
   const galleryImages = [project.cover, ...project.results];
   const lightboxSlides = galleryImages.map((image, index) => ({
-    src: image.src,
+    src: publicAssetUrl(image.src) ?? image.src,
     alt: image.alt,
     width: image.width,
     height: image.height,
@@ -118,7 +119,7 @@ export function ProjectCase({
           onClick={() => openLightbox(0)}
         >
           <motion.img
-            src={project.cover.src}
+            src={publicAssetUrl(project.cover.src)}
             alt={project.cover.alt}
             width={project.cover.width}
             height={project.cover.height}
@@ -179,7 +180,7 @@ export function ProjectCase({
                   }}
                 >
                   <motion.img
-                    src={image.src}
+                    src={publicAssetUrl(image.src)}
                     alt={image.alt}
                     width={image.width}
                     height={image.height}
@@ -224,7 +225,7 @@ export function ProjectCase({
           <ul>
             {availableMaterials.map((material) => (
               <li key={material.id}>
-                <a href={material.src ?? undefined}>{material.title}</a>
+                <a href={publicAssetUrl(material.src)}>{material.title}</a>
                 {material.isDemo && (
                   <span className={styles.materialNote}>
                     Демонстрационный материал

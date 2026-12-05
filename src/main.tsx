@@ -10,7 +10,9 @@ if (!rootElement) {
   throw new Error("Root element #root was not found.");
 }
 
-const router = createBrowserRouter(appRoutes);
+const router = createBrowserRouter(appRoutes, {
+  basename: import.meta.env.BASE_URL,
+});
 
 createRoot(rootElement).render(
   <StrictMode>
