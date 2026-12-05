@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, useReducedMotion } from "motion/react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import { portfolio } from "../../content/portfolio";
 import { publicAssetUrl } from "../../shared/publicAssetUrl";
 import type { Project } from "../../content/types";

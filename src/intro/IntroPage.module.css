@@ -80,7 +80,7 @@
 }
 
 .loading {
-  display: grid;
+  display: none;
   justify-items: center;
 }
 
@@ -183,5 +183,52 @@
 @media (prefers-reduced-motion: reduce) {
   .skip {
     transition: none;
+  }
+}
+
+@media (scripting: enabled) {
+  .root[data-intro-active="true"] .loading:not(.loadingHidden) {
+    display: grid;
+  }
+
+  .root[data-intro-active="true"] .loading.loadingHidden {
+    display: none;
+  }
+
+  .root[data-intro-active="true"] .logo,
+  .root[data-intro-active="true"] .welcome,
+  .root[data-intro-active="true"] :global([data-boot-part="desktop-shell"]),
+  .root[data-intro-active="true"]
+    :global([data-boot-part="shortcut"]),
+  .root[data-intro-active="true"]
+    :global([data-boot-part="mascot"]),
+  .root[data-intro-active="true"]
+    :global([data-boot-part="dock"]) {
+    opacity: 0;
+  }
+
+  .root[data-intro-active="true"] .logo {
+    transform: translateY(4px) scale(0.98);
+  }
+
+  .root[data-intro-active="true"] .loadingFill {
+    transform: scaleX(0);
+  }
+
+  .root[data-intro-active="true"] .welcome {
+    transform: translateY(6px);
+  }
+
+  .root[data-intro-active="true"] .navigation {
+    visibility: hidden;
+  }
+
+  .root[data-intro-active="true"]
+    :global([data-boot-part="shortcut"]),
+  .root[data-intro-active="true"]
+    :global([data-boot-part="mascot"]),
+  .root[data-intro-active="true"]
+    :global([data-boot-part="dock"]) {
+    transform: translateY(8px);
   }
 }

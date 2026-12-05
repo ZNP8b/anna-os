@@ -1,4 +1,4 @@
-import { useParams } from "react-router-dom";
+import { useParams } from "react-router";
 import { AboutApp } from "../applications/about/AboutApp";
 import { ContactsApp } from "../applications/contacts/ContactsApp";
 import { ResumeApp } from "../applications/resume/ResumeApp";

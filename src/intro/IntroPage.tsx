@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link } from "react-router";
 import {
   stagger,
   useAnimate,
@@ -206,7 +206,11 @@ export function IntroPage() {
   }, [isFinished, scope]);
 
   return (
-    <div className={styles.root} ref={scope}>
+    <div
+      className={styles.root}
+      data-intro-active={!isFinished ? "true" : undefined}
+      ref={scope}
+    >
       <Desktop introActive={!isDesktopInteractive} />
       <section
         className={`${styles.overlay} ${isFinished ? styles.finished : ""}`}

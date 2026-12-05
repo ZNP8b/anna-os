@@ -32,23 +32,23 @@
 
 ## 3. SSG & Routing — Framework Migration
 
-- [ ] 3.1 Перевести текущие Data Mode route objects в React Router 7 Framework route modules для `/`, `/about`, `/resume`, `/works`, `/works/:slug`, `/contacts` и not-found; сохранить существующие компоненты и не вводить второй router/HashRouter.
-- [ ] 3.2 Подключить согласованный прямой dependency `react-router@7.18.7` вместо `react-router-dom`, devDependency `@react-router/dev@7.18.7` и прямую `@react-router/node@7.18.7`, требуемую Framework build-time prerender при `ssr:false`; это не добавляет production server runtime. Удалить React Vite plugin только если иных потребителей нет; lockfile обновлять только при Apply.
-- [ ] 3.3 Заменить `@vitejs/plugin-react` на `reactRouter()` в Vite plugin chain и перенести document shell/providers в Framework root; добавить Framework client entry с `HydratedRouter`/`hydrateRoot`.
-- [ ] 3.4 Перенести route config в `src/routes.ts`, добавить route modules и соблюдать официальную миграцию RouterProvider; сохранить URL, standalone layout и portfolio-компоненты.
-- [ ] 3.5 Настроить generated route types: `.react-router/types` в TypeScript config, `.react-router/` в gitignore и команду typegen перед `tsc --noEmit`.
-- [ ] 3.6 Сохранить команды `npm run dev`, `npm run lint`, `npm run typecheck`; `dev` запускает Framework CLI, lint остаётся ESLint, typecheck остаётся TypeScript strict после typegen; согласовать build command существующего workflow с Framework build в рамках шлюза блоков 3+4, не удаляя существующие checks.
-- [ ] 3.7 Статически сверить peer/engine compatibility с фактическими React Router 7.18.7, Vite 8.4.1, TypeScript 6.0.3, React 19.3.1 и Node.js 26; не устанавливать пакеты до Apply.
-- [ ] 3.8 Просмотреть SSR/hydration paths для `motion`, `react-rnd`, `react-use-measure`, Lightbox, SystemBar/browser clocks, print action и остальных browser API; определить одинаковый первый render и вынести browser-only доступ за render без отключения содержимого.
+- [x] 3.1 Перевести текущие Data Mode route objects в React Router 7 Framework route modules для `/`, `/about`, `/resume`, `/works`, `/works/:slug`, `/contacts` и not-found; сохранить существующие компоненты и не вводить второй router/HashRouter.
+- [x] 3.2 Подключить согласованный прямой dependency `react-router@7.18.7` вместо `react-router-dom`, devDependency `@react-router/dev@7.18.7` и прямую `@react-router/node@7.18.7`, требуемую Framework build-time prerender при `ssr:false`; это не добавляет production server runtime. Удалить React Vite plugin только если иных потребителей нет; lockfile обновлять только при Apply.
+- [x] 3.3 Заменить `@vitejs/plugin-react` на `reactRouter()` в Vite plugin chain и перенести document shell/providers в Framework root; добавить Framework client entry с `HydratedRouter`/`hydrateRoot`.
+- [x] 3.4 Перенести route config в `src/routes.ts`, добавить route modules и соблюдать официальную миграцию RouterProvider; сохранить URL, standalone layout и portfolio-компоненты.
+- [x] 3.5 Настроить generated route types: `.react-router/types` в TypeScript config, `.react-router/` в gitignore и команду typegen перед `tsc --noEmit`.
+- [x] 3.6 Сохранить команды `npm run dev`, `npm run lint`, `npm run typecheck`; `dev` запускает Framework CLI, lint остаётся ESLint, typecheck остаётся TypeScript strict после typegen; согласовать build command существующего workflow с Framework build в рамках шлюза блоков 3+4, не удаляя существующие checks.
+- [x] 3.7 Статически сверить peer/engine compatibility с фактическими React Router 7.18.7, Vite 8.4.1, TypeScript 6.0.3, React 19.3.1 и Node.js 26; не устанавливать пакеты до Apply.
+- [x] 3.8 Просмотреть SSR/hydration paths для `motion`, `react-rnd`, `react-use-measure`, Lightbox, SystemBar/browser clocks, print action и остальных browser API; определить одинаковый первый render и вынести browser-only доступ за render без отключения содержимого.
 
 ## 4. SSG & Routing — Static Publishing
 
-- [ ] 4.1 Явно настроить `ssr: false`, полный prerender всех фиксированных публичных URL плюс существующих slug из канонического portfolio source; неизвестные slug не включать в список.
-- [ ] 4.2 Настроить `routeDiscovery: { mode: "initial" }`, чтобы клиент не зависел от недоступного `/__manifest` endpoint статического хоста.
-- [ ] 4.3 Согласовать один deployment config для Vite asset base `/anna-os/`, Router basename `/anna-os` и development root `/`; внутренние ссылки и ресурсы не дублируют и не теряют base path.
-- [ ] 4.4 Сохранять в output все необходимые prerendered HTML, assets и генерируемые Framework `.data` файлы; не публиковать server build и не настраивать rewrite всех URL на SPA fallback.
-- [ ] 4.5 Обнаружить/учесть автоматически генерируемый React Router SPA fallback и подготовить отдельный `404.html` на основе собственного not-found HTML route; не переименовывать SPA fallback и не использовать redirect/hash workaround.
-- [ ] 4.6 До публикации в `main` согласовать build command и upload directory существующего GitHub Pages workflow с Framework output; не откладывать эти интеграционные изменения до остальных задач блока 6. Реальный build/output/status подтверждается только пользователем в GitHub Actions/Pages.
+- [x] 4.1 Явно настроить `ssr: false`, полный prerender всех фиксированных публичных URL плюс существующих slug из канонического portfolio source; неизвестные slug не включать в список.
+- [x] 4.2 Настроить `routeDiscovery: { mode: "initial" }`, чтобы клиент не зависел от недоступного `/__manifest` endpoint статического хоста.
+- [x] 4.3 Согласовать один deployment config для Vite asset base `/anna-os/`, Router basename `/anna-os` и development root `/`; внутренние ссылки и ресурсы не дублируют и не теряют base path.
+- [x] 4.4 Сохранять в output все необходимые prerendered HTML, assets и генерируемые Framework `.data` файлы; не публиковать server build и не настраивать rewrite всех URL на SPA fallback.
+- [x] 4.5 Обнаружить/учесть автоматически генерируемый React Router SPA fallback и подготовить отдельный `404.html` на основе собственного not-found HTML route; не переименовывать SPA fallback и не использовать redirect/hash workaround.
+- [x] 4.6 До публикации в `main` согласовать build command и upload directory существующего GitHub Pages workflow с Framework output; не откладывать эти интеграционные изменения до остальных задач блока 6. Реальный build/output/status подтверждается только пользователем в GitHub Actions/Pages.
 
 ## 5. SEO & AI Crawlers
 

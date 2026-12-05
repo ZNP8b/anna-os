@@ -1,7 +1,32 @@
 import { act, render, screen } from "@testing-library/react";
 import { expect, test } from "vitest";
-import { createMemoryRouter, RouterProvider } from "react-router-dom";
-import { appRoutes } from "./routes";
+import {
+  createMemoryRouter,
+  RouterProvider,
+  type RouteObject,
+} from "react-router";
+import { IntroPage } from "../intro/IntroPage";
+import { NotFoundPage } from "../pages/NotFoundPage";
+import { PortfolioRoutePage } from "../pages/PortfolioRoutePage";
+import { StandaloneLayout } from "../pages/StandaloneLayout";
+
+const appRoutes: RouteObject[] = [
+  { path: "/", element: <IntroPage /> },
+  {
+    element: <StandaloneLayout />,
+    children: [
+      { path: "about", element: <PortfolioRoutePage section="about" /> },
+      { path: "resume", element: <PortfolioRoutePage section="resume" /> },
+      { path: "works", element: <PortfolioRoutePage section="works" /> },
+      {
+        path: "works/:slug",
+        element: <PortfolioRoutePage section="project" />,
+      },
+      { path: "contacts", element: <PortfolioRoutePage section="contacts" /> },
+      { path: "*", element: <NotFoundPage /> },
+    ],
+  },
+];
 
 test("the root route immediately renders the minimal AnnaOS entry page", () => {
   const router = createMemoryRouter(appRoutes, {
