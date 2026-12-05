@@ -1,4 +1,5 @@
-const productionBasePath = "/anna-os";
+export const publicOrigin = "https://znp8b.github.io";
+export const productionBasePath = "/anna-os";
 
 export function getDeploymentConfig(environment: "development" | "production") {
   const routerBasename =
