@@ -23,7 +23,7 @@ export function SystemBar() {
   const currentDate = new Date(now);
 
   return (
-    <header className={styles.bar}>
+    <header className={styles.bar} data-shell-chrome>
       <p className={styles.brand}>
         <span className={styles.mark} aria-hidden="true">
           ✿

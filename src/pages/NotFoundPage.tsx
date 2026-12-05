@@ -1,16 +1,25 @@
 import { Link } from "react-router-dom";
 import styles from "./RoutePage.module.css";
 
-export function NotFoundPage() {
+type Props = {
+  isProjectNotFound?: boolean;
+};
+
+export function NotFoundPage({ isProjectNotFound = false }: Props) {
   return (
-    <main className={styles.page}>
-      <section className={styles.card}>
+    <section className={styles.page}>
+      <div className={styles.card}>
         <h1 className={styles.title}>404</h1>
         <p className={styles.description}>Страница не найдена.</p>
+        {isProjectNotFound && (
+          <Link className={styles.link} to="/works">
+            К каталогу работ
+          </Link>
+        )}
         <Link className={styles.link} to="/">
-          На главную
+          В интерактивную AnnaOS
         </Link>
-      </section>
-    </main>
+      </div>
+    </section>
   );
 }

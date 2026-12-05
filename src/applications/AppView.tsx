@@ -1,17 +1,20 @@
+import { AppActionsContext } from "./AppActions";
+import { appRegistry } from "../windows/appRegistry";
 import type { AppId } from "../windows/types";
 
-const appDescriptions: Record<AppId, string> = {
-  about: "Здесь появится согласованная информация об авторе портфолио.",
-  works: "Здесь появятся согласованные демонстрационные материалы проектов.",
-  contacts: "Здесь появятся контактные данные после их предоставления.",
-  resume: "Здесь появится согласованное содержание резюме.",
+type Props = {
+  appId: AppId;
+  actions: {
+    onOpenWorks: () => void;
+    onOpenContacts: () => void;
+  };
 };
 
-export function AppView({ appId }: { appId: AppId }) {
+export function AppView({ appId, actions }: Props) {
+  const AppComponent = appRegistry[appId].Component;
   return (
-    <div>
-      <p>Демонстрационная версия.</p>
-      <p>{appDescriptions[appId]}</p>
-    </div>
+    <AppActionsContext.Provider value={actions}>
+      <AppComponent />
+    </AppActionsContext.Provider>
   );
 }

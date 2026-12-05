@@ -1,7 +1,5 @@
 .dock {
-  grid-row: 3;
   position: relative;
-  z-index: 3;
   display: grid;
   width: max-content;
   max-width: min(580px, calc(100% - 2rem));
@@ -9,9 +7,9 @@
   align-items: center;
   justify-items: center;
   gap: clamp(0.3rem, 2.2vw, 1.6rem);
-  justify-self: center;
   align-self: center;
-  margin-bottom: clamp(0.85rem, 3.8vh, 1.9rem);
+  justify-self: center;
+  margin: 0;
   padding: clamp(0.45rem, 1vw, 0.65rem) clamp(0.55rem, 1.5vw, 1.2rem);
   border-radius: var(--radius-dock);
   background: var(--color-surface);
@@ -80,7 +78,6 @@
     max-width: calc(100% - var(--space-4));
     grid-template-columns: repeat(6, var(--dock-icon-size));
     gap: var(--space-1);
-    margin-bottom: var(--space-2);
     padding: var(--space-2);
     border-radius: 0.75rem;
   }
@@ -93,7 +90,6 @@
 
 @media (max-height: 560px) {
   .dock {
-    margin-bottom: var(--space-1);
     padding-block: var(--space-2);
   }
 }

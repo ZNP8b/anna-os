@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 1080" role="img" aria-labelledby="title description">
+  <title id="title">Демонстрационный макет: Маленькая орбита</title>
+  <desc id="description">Вертикальная абстрактная композиция из кругов и орбитальных линий.</desc>
+  <rect width="760" height="1080" fill="#e8e1eb"/>
+  <ellipse cx="390" cy="475" rx="265" ry="125" fill="none" stroke="#51425e" stroke-width="5" transform="rotate(-35 390 475)"/>
+  <ellipse cx="390" cy="475" rx="265" ry="125" fill="none" stroke="#51425e" stroke-width="3" transform="rotate(35 390 475)"/>
+  <circle cx="390" cy="475" r="112" fill="#d992a6"/>
+  <circle cx="195" cy="320" r="38" fill="#e9bd73"/>
+  <circle cx="565" cy="625" r="30" fill="#82978c"/>
+  <text x="65" y="995" fill="#51425e" font-family="sans-serif" font-size="23">Демонстрационный макет</text>
+</svg>

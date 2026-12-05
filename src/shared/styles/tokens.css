@@ -26,10 +26,10 @@
   --space-6: 1.5rem;
   --space-8: 2rem;
 
-  --desktop-frame-inset: clamp(0.75rem, 2.3vw, 1.75rem);
-  --desktop-header-gap: clamp(0.35rem, 1.2vw, 0.75rem);
+  --desktop-frame-inset: clamp(0.625rem, 2vw, 1.5rem);
+  --desktop-header-gap: clamp(0.35rem, 1.1vw, 0.65rem);
   --desktop-icon-size: 4.75rem;
-  --dock-icon-size: 4.25rem;
+  --dock-icon-size: 4rem;
   --radius-workspace: 1.5rem;
   --radius-icon: 12%;
   --radius-dock: 1rem;

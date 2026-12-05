@@ -1,6 +1,6 @@
-export const appIds = ["about", "works", "contacts", "resume"] as const;
+import type { AppId } from "./appRegistry";
 
-export type AppId = (typeof appIds)[number];
+export type { AppId };
 
 export type WindowBounds = {
   x: number;

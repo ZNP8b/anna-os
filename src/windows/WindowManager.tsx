@@ -1,5 +1,5 @@
 import { MotionConfig } from "motion/react";
-import type { AppId } from "./types";
+import type { WindowInstance } from "./types";
 import { useWindowStore, selectWindowLayoutMode } from "./windowStore";
 import { WindowFrame } from "./WindowFrame";
 import styles from "./WindowManager.module.css";
@@ -11,11 +11,11 @@ export function WindowManager() {
   const zOrder = useWindowStore((state) => state.zOrder);
   const layoutMode = selectWindowLayoutMode(workspaceSize);
 
-  const orderedAppIds = Object.keys(instances)
-    .filter((appId) => instances[appId as AppId])
+  const orderedInstances = Object.values(instances)
+    .filter((instance): instance is WindowInstance => instance !== undefined)
     .sort(
       (left, right) =>
-        zOrder.indexOf(left as AppId) - zOrder.indexOf(right as AppId),
+        zOrder.indexOf(left.appId) - zOrder.indexOf(right.appId),
     );
 
   return (
@@ -24,10 +24,7 @@ export function WindowManager() {
       aria-label="Окна приложений"
     >
       <MotionConfig reducedMotion="user">
-        {orderedAppIds.map((appId) => {
-          const instance = instances[appId as AppId];
-          if (!instance) return null;
-
+        {orderedInstances.map((instance) => {
           return (
             <WindowFrame
               key={instance.instanceId}

@@ -55,7 +55,7 @@
 - **THEN** маскот виден в свободной центральной части, не перекрывает панель, плитки или Dock и сохраняет читаемость на узком экране
 
 ### Requirement: Dock displays six non-functional visual placeholders
-Нижний Dock SHALL показывать компактную светлую панель со стилизованными иконками Photoshop, Illustrator, InDesign, Figma, AI Studio и PDF Reader без обещания функциональности этих приложений и без постоянных текстовых подписей. На desktop размеры иконок SHALL сохранять масштаб около 68px; mobile-размеры SHALL изолироваться responsive breakpoint. Иконки SHALL выглядеть скруглёнными квадратами, а не кругами. Dock SHALL оставаться доступным в desktop presentation и на mobile home, но SHALL быть скрытым при открытом приложении в Mobile App Mode.
+Нижний Dock SHALL показывать компактную светлую панель со стилизованными иконками Photoshop, Illustrator, InDesign, Figma, AI Studio и PDF Reader без обещания функциональности этих приложений и без постоянных текстовых подписей. На desktop размеры иконок SHALL сохранять уменьшенный примерно на 5–8% масштаб около 63–65px; mobile-размеры SHALL изолироваться responsive breakpoint. Иконки SHALL выглядеть скруглёнными квадратами, а не кругами. Dock SHALL оставаться доступным в desktop presentation и на mobile home, но SHALL быть скрытым при открытом приложении в Mobile App Mode.
 
 #### Scenario: Dock placeholder icons
 - **WHEN** пользователь просматривает рабочий стол
@@ -63,7 +63,7 @@
 
 #### Scenario: Desktop Dock geometry
 - **WHEN** Dock отображается на desktop
-- **THEN** каждая иконка занимает фиксированный desktop-трек около 68px, колонки не схлопываются до intrinsic-ширины текста, а панель остаётся по содержимому и не превышает примерно 580px
+- **THEN** каждая иконка занимает фиксированный desktop-трек около 63–65px, колонки не схлопываются до intrinsic-ширины текста, а панель остаётся по содержимому и не превышает примерно 580px
 
 #### Scenario: Dock icon shape
 - **WHEN** иконка Dock отображается как квадрат

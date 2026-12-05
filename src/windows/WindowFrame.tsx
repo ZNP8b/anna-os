@@ -91,6 +91,11 @@ const resizeHandleStyles: HandleStyles = {
   },
 };
 
+type InteractionBounds = {
+  revision: number;
+  bounds: WindowBounds;
+};
+
 function getPresentationBounds(
   instance: WindowInstance,
   layoutMode: WindowLayoutMode,
@@ -129,7 +134,7 @@ export function WindowFrame({
   const titleRef = useRef<HTMLHeadingElement>(null);
   const interactionRevision = useRef<number | null>(null);
   const [interactionBounds, setInteractionBounds] =
-    useState<WindowBounds | null>(null);
+    useState<InteractionBounds | null>(null);
   const isMobile = layoutMode === "mobile";
   const isVisible =
     !instance.isClosing &&
@@ -140,11 +145,13 @@ export function WindowFrame({
     layoutMode,
     workspaceSize,
   );
-  const bounds = interactionBounds ?? presentationBounds;
+  const bounds =
+    interactionBounds?.revision === instance.geometryRevision
+      ? interactionBounds.bounds
+      : presentationBounds;
   const getState = useWindowStore.getState;
 
   useEffect(() => {
-    setInteractionBounds(null);
     interactionRevision.current = null;
   }, [instance.geometryRevision]);
 
@@ -167,7 +174,10 @@ export function WindowFrame({
       return;
     }
 
-    setInteractionBounds(nextBounds);
+    setInteractionBounds({
+      revision: interactionRevision.current,
+      bounds: nextBounds,
+    });
   }
 
   function finishPointerInteraction(nextBounds: WindowBounds, resize: boolean) {
@@ -266,7 +276,7 @@ export function WindowFrame({
               exit={{ opacity: 0, scale: 0.985 }}
               transition={{ duration: 0.2, ease: "easeOut" }}
             >
-              <header className={styles.header}>
+              <header className={styles.header} data-window-chrome>
                 <div className={styles.titleArea}>
                   <Icon className={styles.appIcon} aria-hidden="true" />
                   <h2
@@ -324,7 +334,20 @@ export function WindowFrame({
                   </button>
                 </div>
               </header>
-              <AppView appId={instance.appId} />
+              <div
+                className={styles.content}
+                role="region"
+                aria-label={`${definition.title} — содержимое`}
+                tabIndex={0}
+              >
+                <AppView
+                  appId={instance.appId}
+                  actions={{
+                    onOpenWorks: () => getState().open("works"),
+                    onOpenContacts: () => getState().open("contacts"),
+                  }}
+                />
+              </div>
             </motion.div>
           )}
         </AnimatePresence>

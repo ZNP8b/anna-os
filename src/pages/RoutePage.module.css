@@ -1,7 +1,6 @@
 .page {
   display: grid;
-  min-height: 100vh;
-  min-height: 100svh;
+  min-height: min(60vh, 38rem);
   place-items: center;
   padding: clamp(1rem, 5vw, 3rem);
   background: var(--color-background);

@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 900" role="img" aria-labelledby="title description">
+  <title id="title">Демонстрационный макет: Этюд формы</title>
+  <desc id="description">Квадратная сетка из повторяющихся геометрических фигур.</desc>
+  <rect width="900" height="900" fill="#f0e9dd"/>
+  <rect x="90" y="100" width="300" height="300" fill="#c5b2d4"/>
+  <circle cx="630" cy="250" r="150" fill="#d992a6"/>
+  <path d="M100 560h300v235H100z" fill="#81978c"/>
+  <path d="m625 525 180 270H445Z" fill="#e3b967"/>
+  <text x="100" y="855" fill="#51425e" font-family="sans-serif" font-size="24">Демонстрационный макет</text>
+</svg>

@@ -1,0 +1,298 @@
+.page {
+  min-width: 0;
+  min-height: 100%;
+  max-inline-size: 74rem;
+  margin-inline: auto;
+  padding: clamp(1rem, 5%, 2rem);
+  background: #fbf8f4;
+  color: var(--color-foreground);
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+  container-name: portfolio-project-case;
+}
+
+.backLink,
+.catalogLink,
+.adjacent {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.5rem 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.backLink {
+  margin-bottom: 1.5rem;
+  color: var(--color-muted);
+}
+
+.header {
+  max-width: 52rem;
+  margin-bottom: 1.5rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.75rem;
+  color: var(--color-muted);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 5cqi, 3rem);
+  line-height: 1.08;
+}
+
+.lead {
+  max-width: 42rem;
+  margin: 0.75rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+
+.cover,
+.results figure {
+  max-inline-size: 68rem;
+  margin: 0;
+  margin-inline: auto;
+}
+
+.cover img,
+.results img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-inline-size: 100%;
+  background: #eee5ef;
+  object-fit: contain;
+  margin-inline: auto;
+}
+
+.cover img {
+  max-block-size: 38rem;
+}
+
+.results img {
+  max-block-size: 42rem;
+}
+
+.imageButton {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: zoom-in;
+}
+
+.imageButton:focus-visible {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 3px;
+}
+
+.enlargeHint {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.cover figcaption,
+.results figcaption {
+  max-inline-size: 68ch;
+  margin-top: 0.5rem;
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.briefConcept {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+  max-inline-size: 68rem;
+  margin-top: 2rem;
+  margin-inline: auto;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid rgb(81 66 94 / 18%);
+}
+
+.briefConcept h2,
+.section h2,
+.metaSection h2 {
+  margin: 0 0 0.75rem;
+  font-size: 0.9375rem;
+}
+
+.briefConcept p,
+.pending {
+  max-inline-size: 68ch;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.section {
+  padding: 1.5rem 0;
+  border-bottom: 1px solid rgb(81 66 94 / 18%);
+}
+
+.process {
+  display: grid;
+  gap: 0;
+  max-inline-size: 68rem;
+  margin: 0;
+  margin-inline: auto;
+  padding: 0;
+  list-style: none;
+}
+
+.process li {
+  display: grid;
+  grid-template-columns: 2.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+  align-items: baseline;
+  padding: 0.75rem 0;
+  border-top: 1px solid rgb(81 66 94 / 12%);
+}
+
+.stepNumber {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+
+.process p {
+  max-inline-size: 68ch;
+  margin: 0;
+  line-height: 1.5;
+}
+
+.results {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.pending {
+  max-width: 42rem;
+  color: var(--color-muted);
+}
+
+.metaSection {
+  padding: 1.5rem 0 0;
+}
+
+.metaSection ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.metaSection a {
+  color: inherit;
+  overflow-wrap: anywhere;
+  text-underline-offset: 0.2em;
+}
+
+.materialNote {
+  display: block;
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+
+.caseNavigation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 1rem;
+  align-items: center;
+  margin-top: 2rem;
+  padding-top: 1rem;
+  border-top: 1px solid rgb(81 66 94 / 18%);
+}
+
+.adjacent {
+  display: grid;
+  justify-items: start;
+  text-align: start;
+}
+
+.adjacent span {
+  color: var(--color-muted);
+  font-size: 0.8125rem;
+}
+
+.adjacent strong {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.next {
+  justify-items: end;
+  text-align: end;
+}
+
+.catalogLink {
+  border-bottom: 1px solid currentColor;
+}
+
+.backLink:focus-visible,
+.catalogLink:focus-visible,
+.adjacent:focus-visible,
+.imageButton:focus-visible,
+.metaSection a:focus-visible {
+  outline: 2px solid var(--color-accent-strong);
+  outline-offset: 3px;
+}
+
+:global(.yarl__portal).lightbox {
+  z-index: 11000;
+}
+
+.lightbox :global(.yarl__slide_captions_container) {
+  padding-inline: clamp(4rem, 8vw, 6rem);
+  background: rgb(0 0 0 / 78%);
+}
+
+.lightbox :global(.yarl__slide_title) {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+.lightbox :global(.yarl__slide_description) {
+  max-width: 72ch;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+@container portfolio-project-case (max-width: 36rem) {
+  .briefConcept {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+
+  .caseNavigation {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .catalogLink {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    justify-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global(.yarl__portal).lightbox {
+    --yarl__fade_animation_duration: 0s;
+    --yarl__swipe_animation_duration: 0s;
+    --yarl__navigation_animation_duration: 0s;
+  }
+}

@@ -1,10 +1,11 @@
 import styles from "./DesktopIcons.module.css";
 import { useEffect, useRef } from "react";
 import { useWindowStore } from "../windows/windowStore";
+import type { AppId } from "../windows/types";
 
 type DesktopIcon = {
   label: string;
-  kind: "about" | "works" | "contacts" | "resume";
+  kind: AppId;
 };
 
 const desktopIcons: DesktopIcon[] = [
@@ -18,7 +19,7 @@ export function DesktopIcons() {
   const activeAppId = useWindowStore((state) => state.activeAppId);
   const instances = useWindowStore((state) => state.instances);
   const previousActiveAppId = useRef(activeAppId);
-  const tileButtons = useRef<Partial<Record<DesktopIcon["kind"], HTMLButtonElement>>>({});
+  const tileButtons = useRef<Partial<Record<AppId, HTMLButtonElement>>>({});
 
   useEffect(() => {
     if (previousActiveAppId.current !== null && activeAppId === null) {
@@ -28,7 +29,7 @@ export function DesktopIcons() {
   }, [activeAppId]);
 
   return (
-    <div className={styles.grid}>
+    <div className={styles.grid} data-shell-chrome>
       {desktopIcons.map((icon) => {
         const isMinimized = instances[icon.kind]?.isMinimized ?? false;
 

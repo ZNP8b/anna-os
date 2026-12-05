@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" role="img" aria-labelledby="title description">
+  <title id="title">Демонстрационный макет: Тихая форма</title>
+  <desc id="description">Абстрактные круги и линии в лавандовой композиции.</desc>
+  <rect width="1200" height="900" fill="#eee7f2"/>
+  <circle cx="360" cy="435" r="245" fill="#b9a5cc"/>
+  <circle cx="640" cy="435" r="180" fill="#e8bdcb"/>
+  <circle cx="805" cy="435" r="105" fill="#728b83"/>
+  <path d="M105 735H1095" stroke="#51425e" stroke-width="3"/>
+  <text x="105" y="790" fill="#51425e" font-family="sans-serif" font-size="26">Демонстрационный макет</text>
+</svg>

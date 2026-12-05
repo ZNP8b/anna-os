@@ -5,12 +5,17 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
-import { appIds, type AppId, type WindowBounds } from "./types";
+import type { ComponentType } from "react";
+import type { WindowBounds } from "./types";
+import { AboutApp } from "../applications/about/AboutApp";
+import { ContactsApp } from "../applications/contacts/ContactsApp";
+import { ResumeApp } from "../applications/resume/ResumeApp";
+import { WorksApp } from "../applications/works/WorksApp";
 
 export type AppDefinition = {
-  id: AppId;
   title: string;
   Icon: LucideIcon;
+  Component: ComponentType;
   initialBounds: WindowBounds;
   minimumSize: {
     width: number;
@@ -18,39 +23,35 @@ export type AppDefinition = {
   };
 };
 
-type AppRegistry = {
-  [Id in AppId]: AppDefinition & { id: Id };
-};
-
 export const appRegistry = {
   about: {
-    id: "about",
     title: "Обо мне",
     Icon: UserRound,
+    Component: AboutApp,
     initialBounds: { x: 64, y: 48, width: 600, height: 480 },
     minimumSize: { width: 360, height: 280 },
   },
   works: {
-    id: "works",
     title: "Работы",
     Icon: BriefcaseBusiness,
+    Component: WorksApp,
     initialBounds: { x: 96, y: 72, width: 720, height: 560 },
     minimumSize: { width: 380, height: 300 },
   },
   contacts: {
-    id: "contacts",
     title: "Контакты",
     Icon: Mail,
+    Component: ContactsApp,
     initialBounds: { x: 128, y: 96, width: 540, height: 440 },
     minimumSize: { width: 360, height: 280 },
   },
   resume: {
-    id: "resume",
     title: "Резюме",
     Icon: BookOpen,
+    Component: ResumeApp,
     initialBounds: { x: 160, y: 120, width: 660, height: 560 },
     minimumSize: { width: 380, height: 320 },
   },
-} satisfies AppRegistry;
+} satisfies Record<string, AppDefinition>;
 
-export { appIds };
+export type AppId = keyof typeof appRegistry;

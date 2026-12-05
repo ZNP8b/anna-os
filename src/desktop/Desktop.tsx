@@ -40,9 +40,9 @@ export function Desktop() {
       >
         <DesktopIcons />
         <img className={styles.mascot} src={mascotUrl} alt="" />
-        <DesktopDock hidden={layoutMode === "mobile" && activeAppId !== null} />
         <WindowManager />
       </section>
+      <DesktopDock hidden={layoutMode === "mobile" && activeAppId !== null} />
     </main>
   );
 }

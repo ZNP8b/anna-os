@@ -7,7 +7,6 @@ import type {
   WindowLayoutMode,
   WorkspaceSize,
 } from "./types";
-import { appIds } from "./types";
 
 const DESKTOP_MIN_WIDTH = 700;
 const DESKTOP_MIN_HEIGHT = 480;
@@ -321,9 +320,9 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
       }
 
       const instances = { ...state.instances };
-      for (const appId of appIds) {
-        const instance = instances[appId];
+      for (const instance of Object.values(instances)) {
         if (!instance) continue;
+        const { appId } = instance;
 
         const normalBounds =
           getLayoutMode(size) === "desktop"

@@ -1,6 +1,6 @@
 .frame {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) auto;
   gap: var(--desktop-header-gap);
   min-height: 100vh;
   min-height: 100svh;
@@ -16,10 +16,16 @@
 .workspace {
   position: relative;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr);
   min-height: 24rem;
   border-radius: var(--radius-workspace);
   background: var(--color-desktop);
+}
+
+@media (max-width: 560px) {
+  .frame {
+    --desktop-header-gap: var(--space-1);
+  }
 }
 
 .mascot {
