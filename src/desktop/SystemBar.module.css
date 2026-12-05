@@ -1,0 +1,54 @@
+.bar {
+  display: flex;
+  min-width: 0;
+  min-height: 30px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0 0.4rem;
+  color: var(--color-foreground);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin: 0;
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.035em;
+}
+
+.mark {
+  color: var(--color-accent);
+  font-size: 1.25em;
+  line-height: 1;
+}
+
+.date {
+  flex: 0 1 auto;
+  color: var(--color-foreground);
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .bar {
+    gap: var(--space-2);
+  }
+
+  .brand {
+    gap: var(--space-1);
+  }
+}
+
+@media (max-width: 360px) {
+  .bar {
+    gap: 0.5rem;
+    padding-inline: 0.15rem;
+  }
+}

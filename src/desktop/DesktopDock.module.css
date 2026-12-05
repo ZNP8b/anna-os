@@ -1,0 +1,92 @@
+.dock {
+  grid-row: 3;
+  display: grid;
+  width: max-content;
+  max-width: min(580px, calc(100% - 2rem));
+  grid-template-columns: repeat(6, var(--dock-icon-size));
+  align-items: center;
+  justify-items: center;
+  gap: clamp(0.3rem, 2.2vw, 1.6rem);
+  justify-self: center;
+  align-self: center;
+  margin-bottom: clamp(0.85rem, 3.8vh, 1.9rem);
+  padding: clamp(0.45rem, 1vw, 0.65rem) clamp(0.55rem, 1.5vw, 1.2rem);
+  border-radius: var(--radius-dock);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-dock);
+}
+
+.app {
+  display: grid;
+  width: 100%;
+  aspect-ratio: 1.06;
+  place-items: center;
+  border-radius: var(--radius-dock-icon);
+  font-family: Arial, sans-serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  user-select: none;
+}
+
+.photoshop {
+  background: #001e36;
+  color: #31a8ff;
+}
+
+.illustrator {
+  background: #330000;
+  color: #ff9a00;
+}
+
+.indesign {
+  background: #49021f;
+  color: #ff6699;
+}
+
+.figma {
+  background: #242424;
+  color: #ff947b;
+}
+
+.aiStudio {
+  background: #e5ede3;
+  color: #496a56;
+}
+
+.pdf {
+  background: #fff7f4;
+  color: #c34b49;
+}
+
+@media (max-width: 900px) {
+  .app {
+    font-size: 1.5rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .dock {
+    --dock-icon-size: 2.375rem;
+    --radius-dock-icon: 0.375rem;
+    max-width: calc(100% - var(--space-4));
+    grid-template-columns: repeat(6, var(--dock-icon-size));
+    gap: var(--space-1);
+    margin-bottom: var(--space-2);
+    padding: var(--space-2);
+    border-radius: 0.75rem;
+  }
+
+  .app {
+    aspect-ratio: 1;
+    font-size: 0.875rem;
+  }
+}
+
+@media (max-height: 560px) {
+  .dock {
+    margin-bottom: var(--space-1);
+    padding-block: var(--space-2);
+  }
+}
