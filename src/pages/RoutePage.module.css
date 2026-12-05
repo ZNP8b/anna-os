@@ -1,0 +1,40 @@
+.page {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100svh;
+  place-items: center;
+  padding: clamp(1rem, 5vw, 3rem);
+  background: var(--color-background);
+}
+
+.card {
+  width: min(100%, 38rem);
+  padding: clamp(2rem, 8vw, 5rem);
+  border: 1px solid rgb(81 66 94 / 8%);
+  border-radius: 2rem;
+  background: var(--color-surface);
+  box-shadow: 0 1.5rem 5rem rgb(81 66 94 / 12%);
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  color: var(--color-foreground);
+  font-size: clamp(2.5rem, 12vw, 4.5rem);
+  letter-spacing: -0.07em;
+  line-height: 1;
+}
+
+.description {
+  margin: 1.25rem 0 0;
+  color: var(--color-muted);
+  line-height: 1.6;
+}
+
+.link {
+  display: inline-block;
+  margin-top: 1.5rem;
+  color: var(--color-accent-strong);
+  font-weight: 700;
+  text-underline-offset: 0.2em;
+}

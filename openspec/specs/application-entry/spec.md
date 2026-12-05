@@ -1,10 +1,10 @@
-# Spec Delta
+# application-entry Specification
 
 ## Purpose
 
 Определяет начальную точку входа AnnaOS и поведение базовых маршрутов, чтобы приложение запускалось как доступная веб-страница до реализации desktop и приложений.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: Root route opens AnnaOS immediately
 При открытии корневого маршрута приложение SHALL показывать минимальную страницу AnnaOS без искусственной задержки и без обязательного прохождения анимации вступления.
@@ -34,6 +34,13 @@
 #### Scenario: Browser history navigation
 - **WHEN** пользователь переходит между базовыми маршрутами и использует навигацию назад или вперёд браузера
 - **THEN** отображаемое содержимое соответствует текущему URL
+
+### Requirement: Unknown routes show a not-found page
+Для неизвестного маршрута приложение SHALL показывать страницу 404 с доступной ссылкой на главную страницу.
+
+#### Scenario: Open an unknown route
+- **WHEN** пользователь открывает маршрут, отличный от `/`, `/resume` и `/works`
+- **THEN** приложение показывает страницу 404 и ссылку, ведущую на `/`
 
 ### Requirement: Entry page remains usable on narrow screens
 Минимальная страница AnnaOS SHALL оставаться читаемой на узком мобильном viewport без горизонтальной прокрутки.
