@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { PointerEvent } from "react";
 import {
   motion,
   useAnimationControls,
   useMotionValue,
+  useReducedMotion,
   useSpring,
   useTransform,
 } from "motion/react";
@@ -364,6 +365,9 @@ function RegisteredDockItem({
   const instance = useWindowStore(selectWindowInstance(appId));
   const isActive = useWindowStore((state) => state.activeAppId === appId);
   const bounceControls = useAnimationControls();
+  const prefersReducedMotion = useReducedMotion() ?? false;
+  const [isLaunching, setIsLaunching] = useState(false);
+  const launchLock = useRef(false);
   const windowState = !instance
     ? "closed"
     : instance.isMinimized
@@ -372,17 +376,27 @@ function RegisteredDockItem({
         ? "active"
         : "open";
 
-  const handleClick = () => {
+  const handleClick = async () => {
+    if (launchLock.current) return;
+
     const windowStore = useWindowStore.getState();
     const isClosed = !windowStore.instances[appId];
 
-    windowStore.open(appId);
-    if (isClosed) {
-      void bounceControls.start({
-        y: [0, -12, 0],
-        transition: { duration: 0.32, ease: "easeOut" },
-      });
+    if (isClosed && !prefersReducedMotion) {
+      launchLock.current = true;
+      setIsLaunching(true);
+      try {
+        await bounceControls.start({
+          y: [0, -14, 0, -14, 0],
+          transition: { duration: 1.4, ease: "easeInOut" },
+        });
+      } finally {
+        launchLock.current = false;
+        setIsLaunching(false);
+      }
     }
+
+    windowStore.open(appId);
   };
 
   return (
@@ -391,6 +405,8 @@ function RegisteredDockItem({
       type="button"
       data-window-state={windowState}
       aria-label={name}
+      aria-busy={isLaunching}
+      disabled={isLaunching}
       style={{ x: offset, scale }}
       animate={bounceControls}
       whileTap={{ filter: "brightness(0.82)" }}
