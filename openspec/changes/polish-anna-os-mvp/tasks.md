@@ -47,7 +47,7 @@
 - [x] 4.2 Настроить `routeDiscovery: { mode: "initial" }`, чтобы клиент не зависел от недоступного `/__manifest` endpoint статического хоста.
 - [x] 4.3 Согласовать один deployment config для Vite asset base `/anna-os/`, Router basename `/anna-os` и development root `/`; внутренние ссылки и ресурсы не дублируют и не теряют base path.
 - [x] 4.4 Сохранять в output все необходимые prerendered HTML, assets и генерируемые Framework `.data` файлы; не публиковать server build и не настраивать rewrite всех URL на SPA fallback.
-- [x] 4.5 Обнаружить/учесть автоматически генерируемый React Router SPA fallback и подготовить отдельный `404.html` на основе собственного not-found HTML route; не переименовывать SPA fallback и не использовать redirect/hash workaround.
+- [x] 4.5 Обнаружить/учесть автоматически генерируемый React Router SPA fallback; учесть физический basename-префикс prerender output, сохранить HTML и `.data` по URL-путям artifact и подготовить отдельный `404.html` только из собственного `/404/index.html`, завершив build ошибкой при его отсутствии; не переименовывать SPA fallback и не использовать redirect/hash workaround.
 - [x] 4.6 До публикации в `main` согласовать build command и upload directory существующего GitHub Pages workflow с Framework output; не откладывать эти интеграционные изменения до остальных задач блока 6. Реальный build/output/status подтверждается только пользователем в GitHub Actions/Pages.
 
 ## 5. SEO & AI Crawlers

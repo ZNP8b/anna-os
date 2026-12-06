@@ -68,7 +68,7 @@ Standalone portfolio-страницы SHALL использовать общий 
 - **THEN** route discovery не требует серверного manifest endpoint, а необходимые HTML/data/assets находятся по URL, согласованным с `/anna-os/`
 
 ### Requirement: Unknown routes are served from a true static 404 document
-Публикация SHALL содержать самостоятельный `404.html`, сформированный из not-found content. Он SHALL NOT быть SPA fallback, неизвестный URL SHALL NOT перенаправляться на root или hash URL, а GitHub Pages SHALL отвечать HTTP 404 status.
+Публикация SHALL содержать самостоятельный `404.html` из prerendered not-found document. При basename `/anna-os` HTML и route data SHALL располагаться относительно корня GitHub Pages artifact, без дополнительного физического каталога `anna-os/`. Отсутствие источника SHALL прерывать build. `404.html` SHALL NOT быть SPA fallback; GitHub Pages SHALL отвечать HTTP 404 без redirect/hash workaround.
 
 #### Scenario: Open an unknown static URL
 - **WHEN** пользователь открывает неизвестный URL на GitHub Pages
