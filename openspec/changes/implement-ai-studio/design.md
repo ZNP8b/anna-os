@@ -75,30 +75,34 @@ initialEmpty (revealedCount = 0)
   ├─ manual reveal ─> promptPartial ─> promptReady
   └─ automatic start ─> promptAutoRevealing ─> promptReady
 initialEmpty/promptPartial/promptReady
-  └─ manual submit (revealedCount > 0) ─> responseStreaming
+  └─ manual submit (revealedCount > 0) ─> promptCompleting (if partial)
+promptReady ── submit ─> responseStreaming
+promptCompleting ── prompt completed ─> responseStreaming
 promptReady ── automatic-mode submit ─> responseStreaming
 responseStreaming ── response complete ─> imageGenerating (if images)
 imageGenerating + independent asset loading ─> imageLoading (if still pending)
 imageGenerating/imageLoading + asset ready/error ─> turnComplete
-turnComplete ── next scripted turn ─> initialEmpty (next prompt, revealedCount = 0)
+turnComplete ── next scripted turn ─> initialEmpty (automatic, revealedCount = 0)
 turnComplete ── final turn ─> conversationComplete
 ```
 
-`promptReady` означает только полное раскрытие, но не является обязательным условием ручной отправки. В manual input mode submit разрешён из `promptPartial` и `promptReady`, только если `revealedCount > 0`; он атомарно добавляет полный prepared prompt ровно один раз. В automatic mode отправка заблокирована, пока текущий automatic reveal активен, и разрешается после его завершения. Empty composer не отправляется. Submit синхронно захватывает turn и переводит phase, поэтому повторная/параллельная отправка блокируется. Backspace/repeat уменьшает `revealedCount`; полный prompt становится partial, а удаление до нуля — `initialEmpty`. Для следующего turn draft начинается пустым с нулевым count; он не раскрывается заранее. Фаза `imageLoading` используется только если simulation завершилась, а preload ещё pending; asset state независимо представляет `idle/loading/ready/error`. Ответ без изображений переходит из `responseStreaming` непосредственно в `turnComplete`. Ошибка или bounded load timeout оставляет воспроизводимое error status, но завершает turn и разрешает продолжение. Последний turn ведёт к `conversationComplete`.
+`promptReady` означает только полное раскрытие, но не является обязательным условием ручной отправки. Manual chunk size задаётся локальной конфигурацией AI Studio; начальное значение — 4 Unicode code points на одно текстовое действие. В manual input mode submit разрешён из `promptPartial` и `promptReady`, только если `revealedCount > 0`. Partial submit синхронно захватывает turn и переходит в `promptCompleting`: общий instance scheduler равномерно раскрывает остаток непосредственно в composer за ограниченный настраиваемый интервал (начально 600ms), затем добавляет полный prepared prompt и начинает ответ. Уже полностью раскрытый prompt отправляется без задержки. Reduced motion завершает остаток синхронно. В это время повторная отправка, ручное редактирование и параллельный reveal заблокированы; reset и close-start отменяют scheduler, увеличивают revision и делают callback stale. Minimize не отменяет работу. Composer очищается после фиксации отправки; сообщение плавно появляется в истории, но Motion callback не управляет бизнес-переходами. В automatic mode отправка заблокирована, пока текущий automatic reveal активен. Empty composer не отправляется. Backspace/repeat уменьшает `revealedCount`; полный prompt становится partial, а удаление до нуля — `initialEmpty`. Для следующего turn draft начинается пустым с нулевым count; он не раскрывается заранее.
+
+Временный текстовый режим блока 2 добавляет готовый локальный ответ сразу после отправки; для turn с продолжением он автоматически активирует следующий turn с пустым доступным composer, сохраняя историю. После последнего turn состояние становится `conversationComplete`; для нового прохождения используется «Новый чат». Бизнес-переход не ожидает Motion animation. Блок 3 реализует реальные response/generation/resource jobs и переводит turn в `turnComplete` только после response и resource settlement; image timeout и связанные cancellation states принадлежат этому будущему playback scope, а не текущему text-only shell.
 
 Бизнес-фаза не зависит от Motion callbacks. Один instance-owned controller владеет всеми async operations и не допускает конфликтующих playback jobs или parallel turns. Playback delay и bounded image resource timeout могут иметь отдельные обоснованные timer handles; дополнительный универсальный scheduler framework не создаётся. Reset/select/close-start отменяет все принадлежащие экземпляру операции. Callbacks проверяют `instanceId`, operation revision и target turn/image id и игнорируются при несовпадении; preload выполняется независимо от видимости окна.
 
-`prefers-reduced-motion` поступает в тот же controller как обновляемая preference. При смене на reduced активная prompt typing или streaming синхронно доводится до конца подготовленного текста один раз; image delay пропускается, но реальный asset loading продолжается. Активный timer очищается, повторное воспроизведение не запускается. Для новых операций preference применяется с начала.
+`prefers-reduced-motion` передаётся общему action при submit: partial completion завершается синхронно без ожидания. Live handling смены preference во время typing/streaming и пропуск generation delay реализуются в блоке 3 вместе с соответствующими playback jobs; image loading при этом всё равно отражает фактический ресурс.
 
-`cancelCurrentOperation` не является pause и не обещает resume. Отмена automatic reveal останавливает набор на сохранённом prefix, помечает его отменённым и оставляет доступными reset и явный новый start (начинающий с текущего prefix). Отмена response streaming фиксирует показанный partial response как canceled, завершает playback и оставляет доступным reset; повторная отправка этого turn запрещена. Отмена generation фиксирует recoverable canceled image status, завершает текущий turn и разрешает следующий turn либо reset. Во всех случаях принадлежащие операции отменяются, revision увеличивается, приложение не остаётся в бесконечно активном состоянии.
+`cancelCurrentOperation` не является pause и не обещает resume. В блоке 2 reset/close-start отменяют automatic reveal и pending submit completion; закрытие сохраняет незавершённый manual prefix для возможного восстановления, но отменяет его submit. Полные cancellation transitions для response streaming, generation и image resource реализуются в блоке 3 вместе с этими jobs. Во всех реализуемых операциях принадлежащие handles очищаются, revision увеличивается и stale callbacks игнорируются.
 
 ### 5. Desktop manual Scripted Input
 
-Desktop input mode использует обычный controlled `<textarea>`, значение которого — только prefix prepared prompt по Unicode code points. Любой введённый символ открывает ограниченный очередной chunk; произвольные символы не сохраняются. Backspace сокращает раскрытую часть, paste не читает buffer и не заменяет draft, Enter/button вызывают один guarded submit полного подготовленного prompt.
+Desktop input mode использует обычный controlled `<textarea>`, значение которого — только prefix prepared prompt по Unicode code points. Каждое текстовое действие открывает настроенный manual chunk (начально 4 code points); произвольные символы не сохраняются. Backspace сокращает раскрытую часть, paste не читает buffer и не заменяет draft, Enter/button вызывают один guarded submit полного подготовленного prompt. Если prompt раскрыт частично, остаток быстро и равномерно допечатывается в composer перед фиксацией сообщения.
 
 Input handling остаётся scoped textarea:
 
-- `beforeinput` распознаёт inputType, предотвращает произвольную DOM-мутацию; текстовые действия раскрывают chunk, deletion сокращает prefix.
+- `beforeinput` распознаёт inputType, предотвращает произвольную DOM-мутацию; текстовые действия раскрывают один configured chunk, deletion сокращает prefix.
 - `onChange` — fallback для отсутствующего/позднего `beforeinput`; смотрит только на характер изменения, не передаёт DOM value в store.
 - `onPaste` предотвращает insertion, не читая clipboard; ref transaction/token подавляет дубли между paste/beforeinput/change.
 - Composition guard игнорирует промежуточную IME composition; compositionend/commit раскрывает ровно один chunk. `isComposing` Enter не отправляет. Связанные beforeinput/onChange/composition events dedupe одной транзакцией.
@@ -128,7 +132,7 @@ Mobile initial composer показывает слегка приглушённу
 
 AI Studio регистрируется с `contentLayout: "application"` и desktop initial bounds около 1000×700 CSS px в собственном `ai-studio` capability/registry record. Общее application layout `WindowContent` не прокручивается и ограничивает доступную app область; внутри AI Studio sidebar неподвижен, composer закреплён flex layout, только message history является scroll region. При необходимости dialog preview/lightbox overlay не создают вложенный scroll viewport истории. На узкой ширине sidebar скрывается, но «Новый чат» остаётся доступен; layout задаётся Container Queries без изменения input mode.
 
-История при росте следует вниз только если пользователь до изменения был у конца; если прокручен вверх, стриминг не двигает его viewport. Reset выставляет историю в начало. Текущая позиция внутреннего scroll остаётся в persistent instance через minimize/restore/presentation change.
+История при росте следует вниз только если пользователь до изменения был у конца; если прокручен вверх, новые сообщения не двигают его viewport. Reset выставляет историю в начало. Текущая позиция внутреннего scroll остаётся в persistent instance через minimize/restore/presentation change.
 
 Для document app layout WindowContent остаётся без визуальных изменений и прокручивает всю страницу приложения. Нельзя вводить CSS исключения по имени AI Studio или отдельный WindowFrame.
 
@@ -146,7 +150,7 @@ Context общий для приложений и содержит только 
 
 ### 10. Диалог, визуальный язык и доступность
 
-Сохранить обычную структуру AI chat: sidebar (AI Studio, «Новый чат», одна scenario label), empty/welcome state, user/assistant messages, нижний composer, generation status и result preview. Сохранить AnnaOS palette/spacing/typography и Lucide controls; не копировать бренд конкретного чат-сервиса и не добавлять фальшивую историю. Постоянная одна ненавязчивая отметка объясняет, что это подготовленная интерактивная демонстрация без реального AI. Ответы звучат естественно и не повторяют disclaimer; не представлять кейс как коммерческую работу Ани.
+Сохранить обычную структуру AI chat: sidebar с названием беседы, «Новый чат», empty/welcome state, user/assistant messages и нижний composer; позднее блок 3 добавляет generation status и result preview. Не показывать мастер-подобную кнопку продолжения, пояснения Apply-этапов, повторные disclaimers или роль «AI Studio · сценарий». Сохранить AnnaOS palette/spacing/typography и Lucide controls; не копировать бренд конкретного чат-сервиса и не добавлять фальшивую историю. Одна постоянная ненавязчивая отметка объясняет демонстрационный характер без реального AI. Ответы звучат естественно; не представлять кейс как коммерческую работу Ани.
 
 Композиция:
 
@@ -167,6 +171,8 @@ Desktop application layout                    Touch-first app layout
 
 Status сообщает переходы `AI отвечает`, `Создаю изображение`, `Ответ готов` отдельным `role=status`, не live-updating каждый символ. Manual composer и automatic-input/cancel actions keyboard reachable; hidden decorative blur не дублирует текст для screen reader. Ошибка загрузки сообщается текстом. Touch targets ориентированы на 44px. Reduced motion убирает blur/typing/shimmer/scale; контент и отправка доступны. Начальный render deterministic и SSR-safe.
 
+Временный текстовый Apply-shell допечатывает остаток partial prompt перед отправкой, затем очищает composer и сохраняет отправленное сообщение в истории. Готовый ответ показывается сразу. Следующий turn становится доступен автоматически после фиксации ответа. Кнопка отправки имеет сдержанные hover/pressed состояния, а новые сообщения — короткое ненавязчивое появление; эффекты отключаются при reduced motion. Focus indicator не отключается: для клавиатурной навигации он остаётся видимым, но не должен выглядеть как постоянная декоративная рамка при обычном взаимодействии указателем.
+
 ### 11. Shared Lightbox
 
 Перенести текущий Works `ProjectLightbox` wrapper в `src/shared` с теми же Yet Another React Lightbox plugins/API, Captions, Zoom, локализованными labels, reduced-motion поведением, доступностью и focus return. Works сохраняет прежний lazy + Suspense boundary и прежний observable behavior; AI Studio применяет такую же lazy boundary. Не создавать другой image viewer или универсальную gallery. Скачать только если same-origin resource надёжен и доступен корректным `download` link.
@@ -175,7 +181,7 @@ Status сообщает переходы `AI отвечает`, `Создаю и
 
 Решения, влияющие на последующие блоки — layout enum, vanilla store, shared actions, state machine/controller, instance identity и close-start lifecycle signal — утверждаются в этом design; общие lifecycle primitives реализуются в блоке 2 до любого async playback. Порядок и независимые user gates зафиксированы шестью последовательными блоками в `tasks.md`.
 
-Между Apply-блоками интерфейс остаётся честно функциональным на уже реализованном уровне: после отправки block 2 показывает полный статический scripted response сразу, без streaming, image placeholder, отсутствующего asset URL или статуса «Создаю изображение». Block 3 заменяет этот временный вид на streaming/generation только вместе с подключением двух реально поставленных локальных assets. До этого пользовательский gate block 2 полностью проверяет оба prompt, partial submit, turn sequence и reset.
+Между Apply-блоками интерфейс остаётся честно функциональным на уже реализованном уровне: block 2 показывает полный статический scripted response сразу, без streaming, image placeholder, отсутствующего asset URL или статуса «Создаю изображение». Block 3 заменяет этот временный вид на streaming/generation только вместе с подключением двух реально поставленных локальных assets. До этого пользовательский gate block 2 проверяет оба prompt, partial completion/submit, автоматический переход turn и reset.
 
 ## Risks / Trade-offs
 

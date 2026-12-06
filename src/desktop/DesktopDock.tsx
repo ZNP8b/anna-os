@@ -297,7 +297,8 @@ export function DesktopDock({
       className={styles.dock}
       data-shell-chrome
       data-boot-part="dock"
-      aria-hidden="true"
+      aria-hidden={!interactive}
+      inert={!interactive}
       onPointerEnter={handlePointerEnter}
       onPointerMove={updatePointer}
       onPointerLeave={resetPointer}
@@ -316,7 +317,6 @@ export function DesktopDock({
             ref={(element) => {
               slotRefs.current[index] = element;
             }}
-            aria-hidden="true"
           >
             {app.appId ? (
               <RegisteredDockItem
@@ -331,6 +331,7 @@ export function DesktopDock({
               <motion.span
                 className={`${styles.app} ${styles[app.tone]}`}
                 style={{ x: offsets[index], scale: scales[index] }}
+                aria-hidden="true"
               >
                 {app.mark}
                 <span className={styles.tooltip} role="tooltip">
@@ -389,6 +390,7 @@ function RegisteredDockItem({
       className={`${styles.app} ${styles[tone]}`}
       type="button"
       data-window-state={windowState}
+      aria-label={name}
       style={{ x: offset, scale }}
       animate={bounceControls}
       whileTap={{ filter: "brightness(0.82)" }}

@@ -343,6 +343,7 @@ export function WindowFrame({
               >
                 <AppView
                   appId={instance.appId}
+                  lifecycle={instance.lifecycle}
                   actions={{
                     onOpenWorks: () => getState().open("works"),
                     onOpenContacts: () => getState().open("contacts"),

@@ -1,4 +1,5 @@
 import type { AppId } from "./appRegistry";
+import type { AppInstanceLifecycle } from "./appInstanceLifecycle";
 
 export type { AppId };
 
@@ -17,6 +18,7 @@ export type WorkspaceSize = {
 export type WindowInstance = {
   appId: AppId;
   instanceId: number;
+  lifecycle: AppInstanceLifecycle;
   normalBounds: WindowBounds;
   isMinimized: boolean;
   isMaximized: boolean;

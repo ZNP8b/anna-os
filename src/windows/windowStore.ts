@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import { appRegistry } from "./appRegistry";
+import { createAppInstanceLifecycle } from "./appInstanceLifecycle";
 import type {
   AppId,
   WindowBounds,
@@ -138,6 +139,22 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
   open: (appId) =>
     set((state) => {
       const current = state.instances[appId];
+      const instanceId = current?.instanceId ?? nextInstanceId++;
+      const lifecycleRevision = current
+        ? current.lifecycleRevision + 1
+        : 0;
+      const lifecycle =
+        current?.lifecycle ??
+        createAppInstanceLifecycle({
+          instanceId,
+          revision: lifecycleRevision,
+          isClosing: false,
+        });
+      lifecycle.publish({
+        instanceId,
+        revision: lifecycleRevision,
+        isClosing: false,
+      });
       const instances = {
         ...state.instances,
         [appId]: current
@@ -145,11 +162,12 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
               ...current,
               isMinimized: false,
               isClosing: false,
-              lifecycleRevision: current.lifecycleRevision + 1,
+              lifecycleRevision,
             }
           : {
               appId,
-              instanceId: nextInstanceId++,
+              instanceId,
+              lifecycle,
               normalBounds: getInitialBounds(
                 appId,
                 state.zOrder.length,
@@ -174,6 +192,12 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
     set((state) => {
       const instance = state.instances[appId];
       if (!instance || instance.isClosing) return state;
+      const lifecycleRevision = instance.lifecycleRevision + 1;
+      instance.lifecycle.publish({
+        instanceId: instance.instanceId,
+        revision: lifecycleRevision,
+        isClosing: false,
+      });
 
       return {
         instances: {
@@ -181,7 +205,7 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
           [appId]: {
             ...instance,
             isMinimized: false,
-            lifecycleRevision: instance.lifecycleRevision + 1,
+            lifecycleRevision,
           },
         },
         activeAppId: appId,
@@ -193,13 +217,19 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
     set((state) => {
       const instance = state.instances[appId];
       if (!instance || instance.isClosing) return state;
+      const lifecycleRevision = instance.lifecycleRevision + 1;
+      instance.lifecycle.publish({
+        instanceId: instance.instanceId,
+        revision: lifecycleRevision,
+        isClosing: true,
+      });
 
       const instances = {
         ...state.instances,
         [appId]: {
           ...instance,
           isClosing: true,
-          lifecycleRevision: instance.lifecycleRevision + 1,
+          lifecycleRevision,
         },
       };
       const nextZOrder = state.zOrder.filter((id) => id !== appId);
@@ -239,13 +269,19 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
     set((state) => {
       const current = state.instances[appId];
       if (!current || current.isMinimized || current.isClosing) return state;
+      const lifecycleRevision = current.lifecycleRevision + 1;
+      current.lifecycle.publish({
+        instanceId: current.instanceId,
+        revision: lifecycleRevision,
+        isClosing: false,
+      });
 
       const instances = {
         ...state.instances,
         [appId]: {
           ...current,
           isMinimized: true,
-          lifecycleRevision: current.lifecycleRevision + 1,
+          lifecycleRevision,
         },
       };
       const activeAppId =
@@ -277,13 +313,20 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
         return state;
       }
 
+      const lifecycleRevision = current.lifecycleRevision + 1;
+      current.lifecycle.publish({
+        instanceId: current.instanceId,
+        revision: lifecycleRevision,
+        isClosing: false,
+      });
+
       return {
         instances: {
           ...state.instances,
           [appId]: {
             ...current,
             isMaximized: !current.isMaximized,
-            lifecycleRevision: current.lifecycleRevision + 1,
+            lifecycleRevision,
             geometryRevision: current.geometryRevision + 1,
           },
         },

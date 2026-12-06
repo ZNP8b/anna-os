@@ -22,7 +22,7 @@ AI Studio SHALL один раз постоянно и ненавязчиво с�
 - **THEN** ответы и изображения воспроизводятся из локальных декларативных данных без внешнего AI-сервиса, backend, аккаунта, API key или платной службы
 
 ### Requirement: Scripted Input reveals only the prepared prompt
-В manual input mode composer SHALL отображать подготовленный промпт по мере scoped text actions пользователя. Действие может раскрывать настроенное число следующих символов; произвольное содержимое действия не становится значением сообщения. Automatic input mode SHALL запускать тот же типизированный action раскрытия без открытия экранной клавиатуры.
+В manual input mode composer SHALL отображать подготовленный промпт по мере scoped text actions пользователя. Локальная конфигурация AI Studio SHALL задавать размер ручного chunk, первоначально 4 Unicode code points на одно действие; он SHALL NOT менять скорость automatic reveal. Произвольное содержимое действия не становится значением сообщения. Automatic input mode SHALL запускать тот же типизированный action раскрытия без открытия экранной клавиатуры.
 
 #### Scenario: Desktop text action reveals the next prompt segment
 - **WHEN** пользователь выполняет обычный ввод в desktop input mode
@@ -30,7 +30,7 @@ AI Studio SHALL один раз постоянно и ненавязчиво с�
 
 #### Scenario: Desktop input action contains several characters
 - **WHEN** одно desktop input action содержит несколько символов, например вставленный или IME-текст
-- **THEN** отображается только следующий ограниченный сегмент подготовленного промпта согласно локальной скорости раскрытия, а не содержимое ввода
+- **THEN** отображается следующий сегмент подготовленного промпта заданного manual chunk size, а не содержимое ввода
 
 #### Scenario: Prompt is fully revealed
 - **WHEN** весь подготовленный промпт уже показан
@@ -104,11 +104,11 @@ AI Studio SHALL один раз постоянно и ненавязчиво с�
 - **THEN** уже запущенный reveal остаётся единственной активной playback job, ручные edits и повторный запуск заблокированы до его завершения или явной отмены, а partial prompt сохраняется
 
 ### Requirement: Prepared turns are sent in sequence
-AI Studio SHALL предоставлять только следующий доступный turn выбранного демонстрационного диалога. В manual mode кнопка или Enter отправляет полный prepared prompt после раскрытия любого непустого префикса; в automatic mode submit доступен только после окончания набора. Пустой composer не отправляется.
+AI Studio SHALL предоставлять только следующий доступный turn демонстрационного диалога. Manual submit доступен после раскрытия любого непустого префикса, automatic submit — после завершения набора; пустой composer не отправляется.
 
-#### Scenario: Submit a partially revealed prompt
-- **WHEN** пользователь в manual input mode отправляет непустой composer до полного раскрытия промпта
-- **THEN** история получает ровно одно пользовательское сообщение с полным подготовленным prompt активного turn
+#### Scenario: Submit the prepared turn once
+- **WHEN** пользователь активирует Enter или кнопку отправки при допустимом composer
+- **THEN** полный prepared prompt активного turn фиксируется один раз, а empty composer не меняет состояние
 
 #### Scenario: Submit from the keyboard or button
 - **WHEN** пользователь нажимает Enter вне IME composition либо активирует доступную кнопку отправки
@@ -126,13 +126,40 @@ AI Studio SHALL предоставлять только следующий до�
 - **WHEN** automatic prompt reveal ещё выполняется и пользователь активирует отправку
 - **THEN** отправка не происходит до окончания automatic reveal; после его завершения пользователь может явно отправить полный prompt
 
-#### Scenario: Continue a prepared conversation
-- **WHEN** текущий ответ и изображение завершены и в диалоге есть следующий turn
-- **THEN** следующий turn активируется с пустым composer и `revealedCount = 0`, а предшествующие сообщения остаются в истории
+#### Scenario: Continue a prepared conversation automatically
+- **WHEN** текущий ответ завершён и в диалоге есть следующий turn
+- **THEN** следующий turn без дополнительного действия активируется с пустым доступным composer и `revealedCount = 0`, а предшествующие сообщения остаются в истории
+
+#### Scenario: Text-only intermediate state advances after the prepared answer
+- **WHEN** отправленный turn получает мгновенный подготовленный текстовый ответ до реализации блока 3
+- **THEN** следующий turn автоматически становится доступен после фиксации ответа, независимо от декоративной Motion-анимации сообщений
 
 #### Scenario: Conversation is complete
 - **WHEN** завершён последний подготовленный turn
-- **THEN** приложение показывает естественное состояние завершения и доступное действие начать демонстрацию заново
+- **THEN** диалог естественно завершается без кнопки продолжения сценария, а новый проход доступен через «Новый чат»
+
+#### Scenario: Submitted messages appear in history
+- **WHEN** отправка фиксирует prepared user message и локальный ответ
+- **THEN** новые сообщения плавно появляются в истории; анимация не управляет переходом turn и отключается при `prefers-reduced-motion`
+
+### Requirement: Partial prompt completion is bounded and cancellable
+При отправке partial prompt AI Studio SHALL завершить его непосредственно в composer до фиксации сообщения. Допечатывание имеет настраиваемую ограниченную длительность (начально 600ms), блокирует конфликтующие действия и поддерживает отмену reset/close-start с защитой stale callbacks. Reduced motion пропускает ожидание.
+
+#### Scenario: Finish a partial prompt before submission
+- **WHEN** пользователь отправляет частично раскрытый prompt
+- **THEN** остаток быстро и плавно допечатывается в composer перед фиксацией полного сообщения
+
+#### Scenario: Fully revealed prompt submits without delay
+- **WHEN** пользователь отправляет полностью раскрытый prompt
+- **THEN** он фиксируется без дополнительной задержки
+
+#### Scenario: Reduced motion skips completion animation
+- **WHEN** пользователь отправляет partial prompt при `prefers-reduced-motion`
+- **THEN** остаток раскрывается сразу и отправка завершается без анимационного ожидания
+
+#### Scenario: Pending completion blocks conflicts and rejects stale work
+- **WHEN** prompt допечатывается перед отправкой
+- **THEN** повторная отправка, ручной ввод и параллельный reveal заблокированы; reset/close-start отменяет scheduler, а stale callback не изменяет актуальное состояние
 
 ### Requirement: The demonstration follows deterministic response and image states
 Каждый отправленный turn SHALL воспроизводить его статически заданный ответ с поэтапным отображением текста и, когда предусмотрено данными, последовательность локальной имитации генерации и появления подготовленного изображения.
@@ -236,6 +263,10 @@ AI Studio SHALL быть зарегистрирован в `appRegistry` с `con
 #### Scenario: Viewport changes without a mobile keyboard
 - **WHEN** доступная высота окна меняется при resize или переходе presentation без вызова экранной клавиатуры
 - **THEN** composer остаётся доступным у нижнего края приложения, область сообщений сохраняет прокрутку, а горизонтального переполнения не возникает
+
+#### Scenario: Multiline prompt remains readable while it is revealed
+- **WHEN** prepared prompt раскрывается и занимает несколько строк
+- **THEN** поле composer растёт по содержимому до разумной высоты, а при превышении этого предела прокручивается к последним символам, сохраняя их видимыми
 
 ### Requirement: AI Studio is accessible and safe to render statically
 AI Studio SHALL использовать семантический composer и элементы управления с видимым фокусом и доступными названиями; статус генерации SHALL быть доступен без объявления каждого потокового символа. Начальный render SHALL быть детерминированным и безопасным для статического prerender и гидратации.
