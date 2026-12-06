@@ -6,9 +6,17 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
+import type { MotionValue } from "motion/react";
+import { appRegistry } from "../windows/appRegistry";
+import type { AppId } from "../windows/types";
+import {
+  selectWindowInstance,
+  useWindowStore,
+} from "../windows/windowStore";
 import styles from "./DesktopDock.module.css";
 
 type DockApp = {
+  appId?: AppId;
   name: string;
   mark: string;
   tone:
@@ -298,25 +306,81 @@ export function DesktopDock({
       onPointerCancel={resetPointer}
       onLostPointerCapture={resetPointer}
     >
-      {dockApps.map((app, index) => (
-        <span
-          className={styles.slot}
-          key={app.name}
-          ref={(element) => {
-            slotRefs.current[index] = element;
-          }}
-          aria-hidden="true"
-        >
-          <motion.span
-            className={`${styles.app} ${styles[app.tone]}`}
-            title={app.name}
-            style={{ x: offsets[index], scale: scales[index] }}
+      {dockApps.map((app, index) => {
+        const name = app.appId
+          ? appRegistry[app.appId].title
+          : app.name;
+
+        return (
+          <span
+            className={styles.slot}
+            key={app.appId ?? app.name}
+            ref={(element) => {
+              slotRefs.current[index] = element;
+            }}
+            aria-hidden="true"
           >
-            {app.mark}
-          </motion.span>
-        </span>
-      ))}
+            {app.appId ? (
+              <RegisteredDockItem
+                appId={app.appId}
+                name={name}
+                mark={app.mark}
+                tone={app.tone}
+                offset={offsets[index]}
+                scale={scales[index]}
+              />
+            ) : (
+              <motion.span
+                className={`${styles.app} ${styles[app.tone]}`}
+                title={name}
+                style={{ x: offsets[index], scale: scales[index] }}
+              >
+                {app.mark}
+              </motion.span>
+            )}
+          </span>
+        );
+      })}
     </div>
+  );
+}
+
+function RegisteredDockItem({
+  appId,
+  name,
+  mark,
+  tone,
+  offset,
+  scale,
+}: {
+  appId: AppId;
+  name: string;
+  mark: string;
+  tone: DockApp["tone"];
+  offset: MotionValue<number>;
+  scale: MotionValue<number>;
+}) {
+  const instance = useWindowStore(selectWindowInstance(appId));
+  const isActive = useWindowStore((state) => state.activeAppId === appId);
+  const windowState = !instance
+    ? "closed"
+    : instance.isMinimized
+      ? "minimized"
+      : isActive
+        ? "active"
+        : "open";
+
+  return (
+    <motion.button
+      className={`${styles.app} ${styles[tone]}`}
+      type="button"
+      title={name}
+      data-window-state={windowState}
+      style={{ x: offset, scale }}
+      onClick={() => useWindowStore.getState().open(appId)}
+    >
+      {mark}
+    </motion.button>
   );
 }
 

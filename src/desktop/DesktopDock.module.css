@@ -36,8 +36,11 @@
   display: grid;
   width: 100%;
   height: 100%;
+  padding: 0;
+  border: 0;
   place-items: center;
   border-radius: var(--radius-dock-icon);
+  appearance: none;
   transform-origin: center bottom;
   font-family: Arial, sans-serif;
   font-size: 1.7rem;
