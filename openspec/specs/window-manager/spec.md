@@ -7,11 +7,11 @@
 ## Requirements
 
 ### Requirement: One application instance has one persistent React identity
-AnnaOS SHALL предоставлять демонстрационные приложения «Обо мне», «Работы», «Контакты» и «Резюме», не более одного открытого экземпляра каждого. Один экземпляр приложения SHALL сохранять свое локальное React-состояние и позицию прокрутки при изменении viewport и переключении desktop/mobile presentation, пока пользователь его не закроет.
+Window Manager SHALL support any application registered in `appRegistry`, with at most one open instance per registered `AppId`. An instance SHALL preserve its local React state and scroll position across viewport changes and desktop/mobile presentation until the user closes it. Component, title, `contentLayout`, initial bounds and minimum size are supplied by that application's `AppDefinition`, not enumerated in the generic lifecycle contract.
 
 #### Scenario: Open an application once
-- **WHEN** пользователь открывает приложение с плитки рабочего стола
-- **THEN** отображается соответствующее демонстрационное приложение с названием и идентичностью, без выдуманных персональных данных
+- **WHEN** пользователь открывает приложение с его доступного launcher
+- **THEN** отображается зарегистрированное приложение с названием и persistent identity
 
 #### Scenario: Reopen an existing instance
 - **WHEN** пользователь повторно активирует уже открытое приложение, в том числе свёрнутое
@@ -22,8 +22,12 @@ AnnaOS SHALL предоставлять демонстрационные при�
 - **THEN** локальное состояние React-содержимого и его scroll сохраняются без перемонтирования приложения
 
 #### Scenario: Close releases the application instance
-- **WHEN** пользователь закрывает приложение и завершается его необязательная короткая exit-анимация
-- **THEN** экземпляр удаляется, а его локальное состояние освобождается
+- **WHEN** пользователь начинает закрытие приложения и exit-анимация завершается без повторного открытия
+- **THEN** экземпляр немедленно становится inert и прекращает принимать действия, после exit он удаляется, а его локальное состояние освобождается
+
+#### Scenario: Reopen during close exit
+- **WHEN** приложение повторно запускается до завершения close exit-анимации
+- **THEN** Window Manager lifecycle revision отменяет устаревшее закрытие и восстанавливает тот же mounted instance; старый exit callback не удаляет его, а актуальный lifecycle signal вновь допускает действия без возобновления отменённых app-owned jobs
 
 ### Requirement: Window lifecycle and focus remain predictable
 Открытые окна SHALL поддерживать активацию, порядок наложения, закрытие, сворачивание, восстановление, drag и resize. Пользовательское состояние maximize SHALL быть отдельным от принудительного mobile full-area presentation. При отсутствии видимого приложения фокус SHALL возвращаться к подходящей плитке рабочего стола или следующему видимому окну. Начальные desktop-ориентиры `defaultSize` SHALL составлять 900×700 CSS px для About, 1100×700 для Works, 650×480 для Contacts и 1000×700 для Resume. Фактические bounds SHALL ограничиваться доступной рабочей областью без перекрытия системной панели и Dock. Пользовательская геометрия открытого экземпляра SHALL сохраняться при активации, сворачивании и восстановлении; mobile presentation SHALL занимать полноэкранную область между системными зонами и SHALL NOT менять normal desktop bounds.
@@ -203,7 +207,7 @@ AnnaOS SHALL предоставлять демонстрационные при�
 - **THEN** отображаемое окно использует обновлённые bounds с применением текущих ограничений, не требуя отдельного React-local вызова
 
 ### Requirement: Maximized windows and Dock do not overlap
-В Desktop Window Mode максимизированное окно SHALL занимать всю доступную окнам рабочую область, оставляя Dock видимым и доступным с небольшим визуальным зазором; Dock и содержимое окна SHALL не перекрывать друг друга.
+В Desktop Window Mode максимизированное окно SHALL занимать всю доступную оконную область, оставляя Dock видимым и доступным с небольшим визуальным зазором; Dock и содержимое окна SHALL не перекрывать друг друга. В Mobile App Mode Dock SHALL оставаться видимым в отдельной системной строке вне workspace как при открытом приложении, так и на mobile home.
 
 #### Scenario: Maximize a desktop window while Dock is visible
 - **WHEN** пользователь максимизирует окно в Desktop Window Mode
@@ -215,7 +219,7 @@ AnnaOS SHALL предоставлять демонстрационные при�
 
 #### Scenario: Mobile full-screen presentation
 - **WHEN** приложение открыто в Mobile App Mode
-- **THEN** оно сохраняет существующее полноэкранное представление, Dock скрыт и не перекрывает содержимое
+- **THEN** оно занимает доступную workspace область, а Dock остаётся видимым вне неё и не перекрывает содержимое
 
 #### Scenario: Window interactions remain available
 - **WHEN** пользователь перемещает, изменяет размер, сворачивает или восстанавливает обычное desktop-окно рядом с Dock

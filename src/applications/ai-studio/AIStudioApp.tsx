@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { useStore } from "zustand";
 import { Bot, Download, Plus, X } from "lucide-react";
@@ -10,11 +10,19 @@ import { demoConversation } from "./conversation";
 import { publicAssetUrl } from "../../shared/publicAssetUrl";
 import styles from "./AIStudioApp.module.css";
 
+const ProjectLightbox = lazy(() => import("../../shared/ProjectLightbox"));
+
 export function AIStudioApp() {
   const lifecycleSource = useAppInstanceLifecycleSource();
   const [store] = useState(() => createAiStudioStore(lifecycleSource));
   const historyRef = useRef<HTMLDivElement>(null);
+  const lightboxTriggerRef = useRef<HTMLButtonElement | null>(null);
   const historyWasAtEnd = useRef(true);
+  const [lightboxImage, setLightboxImage] = useState<
+    (typeof demoConversation.turns)[number]["image"]
+  >();
+  const [hasOpenedLightbox, setHasOpenedLightbox] = useState(false);
+  const [lightboxOpen, setLightboxOpen] = useState(false);
   const automaticMode = useMediaQuery("(pointer: coarse) and (hover: none)", {
     initializeWithValue: false,
   });
@@ -185,32 +193,44 @@ export function AIStudioApp() {
                       <figure className={styles.result}>
                         {message.imageStatus === "ready" ||
                         message.imageStatus === "loading" ? (
-                          <motion.img
-                            className={styles.resultImage}
-                            src={
-                              publicAssetUrl(message.image.src) ??
-                              message.image.src
-                            }
-                            alt={message.image.alt}
-                            width={message.image.width}
-                            height={message.image.height}
-                            initial={
-                              prefersReducedMotion
-                                ? false
-                                : { filter: "blur(12px)" }
-                            }
-                            animate={{
-                              filter:
-                                prefersReducedMotion ||
-                                message.imageStatus === "ready"
-                                  ? "blur(0px)"
-                                  : "blur(12px)",
+                          <button
+                            aria-label="Открыть изображение в увеличенном виде"
+                            className={styles.resultPreview}
+                            onClick={(event) => {
+                              lightboxTriggerRef.current = event.currentTarget;
+                              setLightboxImage(message.image);
+                              setHasOpenedLightbox(true);
+                              setLightboxOpen(true);
                             }}
-                            transition={{
-                              duration: prefersReducedMotion ? 0 : 0.45,
-                              ease: "easeOut",
-                            }}
-                          />
+                            type="button"
+                          >
+                            <motion.img
+                              className={styles.resultImage}
+                              src={
+                                publicAssetUrl(message.image.src) ??
+                                message.image.src
+                              }
+                              alt={message.image.alt}
+                              width={message.image.width}
+                              height={message.image.height}
+                              initial={
+                                prefersReducedMotion
+                                  ? false
+                                  : { filter: "blur(12px)" }
+                              }
+                              animate={{
+                                filter:
+                                  prefersReducedMotion ||
+                                  message.imageStatus === "ready"
+                                    ? "blur(0px)"
+                                    : "blur(12px)",
+                              }}
+                              transition={{
+                                duration: prefersReducedMotion ? 0 : 0.45,
+                                ease: "easeOut",
+                              }}
+                            />
+                          </button>
                         ) : (
                           <p className={styles.imageStatus}>
                             {message.imageStatus === "error"
@@ -275,6 +295,30 @@ export function AIStudioApp() {
           </p>
         </section>
       </div>
+      {hasOpenedLightbox && lightboxImage && (
+        <Suspense fallback={null}>
+          <ProjectLightbox
+            open={lightboxOpen}
+            close={() => setLightboxOpen(false)}
+            index={0}
+            slides={[
+              {
+                src:
+                  publicAssetUrl(lightboxImage.src) ?? lightboxImage.src,
+                alt: lightboxImage.alt,
+                width: lightboxImage.width,
+                height: lightboxImage.height,
+                title: "Результат AI Studio",
+                description: lightboxImage.alt,
+              },
+            ]}
+            prefersReducedMotion={prefersReducedMotion}
+            onView={() => {}}
+            onExited={() => lightboxTriggerRef.current?.focus()}
+            className="ai-studio-lightbox"
+          />
+        </Suspense>
+      )}
     </main>
   );
 }

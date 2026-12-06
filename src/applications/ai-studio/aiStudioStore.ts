@@ -58,6 +58,7 @@ export type AiStudioSnapshot = {
 
 export type AiStudioStoreState = AiStudioSnapshot & {
   messages: AiStudioMessage[];
+  selectConversation: (conversationId: string) => boolean;
   revealPrompt: (count?: number) => void;
   deletePromptCodePoints: (count?: number) => void;
   startAutomaticPromptReveal: () => void;
@@ -75,6 +76,15 @@ export type AiStudioStoreState = AiStudioSnapshot & {
 export type AiStudioStore = StoreApi<AiStudioStoreState> & {
   mount: () => void;
   dispose: () => void;
+  waitForTurn: (
+    turnId: string,
+    operationRevision?: number,
+  ) => Promise<AiStudioSnapshot | null>;
+  waitForImage: (
+    turnId: string,
+    imageId: string,
+    operationRevision?: number,
+  ) => Promise<AiStudioSnapshot | null>;
 };
 
 const SUBMIT_COMPLETION_FRAME_MS = 16;
@@ -453,6 +463,13 @@ export function createAiStudioStore(
     return {
       ...createSnapshot(initialLifecycle.instanceId, INITIAL_SNAPSHOT),
       messages: [],
+      selectConversation: (conversationId) => {
+        if (conversationId !== demoConversation.id || !isInstanceActive()) {
+          return false;
+        }
+        getState().resetConversation();
+        return true;
+      },
       revealPrompt: (count = AI_STUDIO_INPUT_CONFIG.manualChunkSize) => {
         if (!isInstanceActive()) return;
         const state = getState();
@@ -670,6 +687,7 @@ export function createAiStudioStore(
             turnIndex,
           }),
           messages: state.messages,
+          selectConversation: state.selectConversation,
           revealPrompt: state.revealPrompt,
           deletePromptCodePoints: state.deletePromptCodePoints,
           startAutomaticPromptReveal: state.startAutomaticPromptReveal,
@@ -757,6 +775,7 @@ export function createAiStudioStore(
             operationRevision: state.operationRevision + 1,
           }),
           messages: [],
+          selectConversation: state.selectConversation,
           revealPrompt: state.revealPrompt,
           deletePromptCodePoints: state.deletePromptCodePoints,
           startAutomaticPromptReveal: state.startAutomaticPromptReveal,
@@ -836,6 +855,30 @@ export function createAiStudioStore(
   const store = createStore<AiStudioStoreState>()((set, get) =>
     createInitialState(get, set),
   );
+
+  function waitForSnapshot(
+    matches: (snapshot: AiStudioSnapshot) => boolean,
+    isStale: (snapshot: AiStudioSnapshot) => boolean,
+  ) {
+    return new Promise<AiStudioSnapshot | null>((resolve) => {
+      let unsubscribe = () => {};
+      const checkSnapshot = () => {
+        const snapshot = store.getState().getSnapshot();
+        if (isStale(snapshot)) {
+          unsubscribe();
+          resolve(null);
+          return;
+        }
+        if (matches(snapshot)) {
+          unsubscribe();
+          resolve(snapshot);
+        }
+      };
+
+      unsubscribe = store.subscribe(checkSnapshot);
+      checkSnapshot();
+    });
+  }
 
   return Object.assign(store, {
     mount: () => {
@@ -921,5 +964,29 @@ export function createAiStudioStore(
       cancelPlayback();
       unsubscribeLifecycle();
     },
+    waitForTurn: (
+      turnId: string,
+      operationRevision = store.getState().operationRevision,
+    ) =>
+      waitForSnapshot(
+        (snapshot) => snapshot.turnStatus === "complete",
+        (snapshot) =>
+          snapshot.turnId !== turnId ||
+          snapshot.operationRevision !== operationRevision,
+      ),
+    waitForImage: (
+      turnId: string,
+      imageId: string,
+      operationRevision = store.getState().operationRevision,
+    ) =>
+      waitForSnapshot(
+        (snapshot) =>
+          snapshot.imageStatus === "ready" ||
+          snapshot.imageStatus === "error",
+        (snapshot) =>
+          snapshot.turnId !== turnId ||
+          snapshot.imageId !== imageId ||
+          snapshot.operationRevision !== operationRevision,
+      ),
   });
 }

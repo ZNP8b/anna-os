@@ -6,7 +6,7 @@ import type { Project } from "../../content/types";
 import { publicAssetUrl } from "../../shared/publicAssetUrl";
 import styles from "./ProjectCase.module.css";
 
-const ProjectLightbox = lazy(() => import("./ProjectLightbox"));
+const ProjectLightbox = lazy(() => import("../../shared/ProjectLightbox"));
 
 type Props = {
   project: Project;
