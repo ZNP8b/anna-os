@@ -36,7 +36,7 @@ export const appRegistry = {
     Icon: UserRound,
     Component: AboutApp,
     contentLayout: "document",
-    initialBounds: { x: 64, y: 20, width: 900, height: 700 },
+    initialBounds: { x: 64, y: -50, width: 900, height: 700 },
     minimumSize: { width: 360, height: 280 },
   },
   works: {
@@ -44,7 +44,7 @@ export const appRegistry = {
     Icon: BriefcaseBusiness,
     Component: WorksApp,
     contentLayout: "document",
-    initialBounds: { x: 96, y: 20, width: 1100, height: 700 },
+    initialBounds: { x: 96, y: 0, width: 1100, height: 600 },
     minimumSize: { width: 380, height: 300 },
   },
   contacts: {
@@ -52,7 +52,7 @@ export const appRegistry = {
     Icon: Mail,
     Component: ContactsApp,
     contentLayout: "document",
-    initialBounds: { x: 128, y: 20, width: 650, height: 480 },
+    initialBounds: { x: 128, y: -50, width: 800, height: 700 },
     minimumSize: { width: 360, height: 280 },
   },
   resume: {
@@ -60,7 +60,7 @@ export const appRegistry = {
     Icon: BookOpen,
     Component: ResumeApp,
     contentLayout: "document",
-    initialBounds: { x: 196, y: 20, width: 1000, height: 700 },
+    initialBounds: { x: 196, y: -50, width: 1000, height: 700 },
     minimumSize: { width: 380, height: 320 },
   },
   aiStudio: {

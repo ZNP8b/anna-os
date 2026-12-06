@@ -15,7 +15,9 @@ export function PortfolioRoutePage({ section }: Props) {
   const { slug } = useParams();
 
   if (section === "about") return <AboutApp navigationMode="standalone" />;
-  if (section === "resume") return <ResumeApp />;
+  if (section === "resume") {
+    return <ResumeApp navigationMode="standalone" />;
+  }
   if (section === "works") return <WorksApp navigationMode="standalone" />;
   if (section === "contacts") {
     return <ContactsApp navigationMode="standalone" />;

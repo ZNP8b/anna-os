@@ -2,6 +2,7 @@ import {
   projectHasVisibleDemo,
   routeHasVisibleDemo,
 } from "../content/publication";
+import { portfolio } from "../content/portfolio";
 import type { Project } from "../content/types";
 import { publicUrl } from "./site";
 
@@ -97,10 +98,8 @@ export function createResumeMetadata() {
   const noIndex = routeHasVisibleDemo(pathname);
 
   return createRouteMetadata({
-    title: "Резюме — AnnaOS",
-    description: noIndex
-      ? "Раздел резюме AnnaOS содержит демонстрационные материалы и записи."
-      : "Раздел резюме портфолио AnnaOS. Персональные сведения добавляются после согласования.",
+    title: "Дворянчикова Анна — резюме графического дизайнера",
+    description: `Резюме ${portfolio.profile.name ?? "графического дизайнера"}: профильное образование, художественные навыки и опыт работы. ${portfolio.resume.city}, ${portfolio.resume.workPreferences.format.toLowerCase()}.`,
     pathname,
     noIndex,
   });

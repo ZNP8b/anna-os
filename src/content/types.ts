@@ -24,6 +24,10 @@ export type Experience = {
   startDate: string | null;
   endDate: string | null;
   description: string | null;
+  duration?: string;
+  city?: string;
+  responsibilities?: string[];
+  reflection?: string;
   isDemo: boolean;
 };
 
@@ -33,6 +37,8 @@ export type Education = {
   institution: string | null;
   completionDate: string | null;
   description: string | null;
+  level?: string;
+  specialty?: string;
   isDemo: boolean;
 };
 
@@ -46,6 +52,23 @@ export type Tool = {
   id: string;
   name: string;
   description: string;
+};
+
+export type ResumeDetails = {
+  professionalProfile: string[];
+  city: string;
+  totalWorkExperience: string;
+  qualities: string[];
+  workPreferences: {
+    format: string;
+    employmentTypes: string[];
+    schedule: string;
+    businessTrips: string;
+  };
+  languages: {
+    name: string;
+    level: string;
+  }[];
 };
 
 export type Contact = {
@@ -108,6 +131,7 @@ export type Project = {
 export type PortfolioContent = {
   isDemo: boolean;
   profile: Profile;
+  resume: ResumeDetails;
   resumePdf: string | null;
   disciplines: string[];
   skills: Skill[];
