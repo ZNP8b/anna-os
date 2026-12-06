@@ -1,5 +1,5 @@
 import { create } from "zustand";
-import { appRegistry } from "./appRegistry";
+import { appRegistry, startupAppIds } from "./appRegistry";
 import { createAppInstanceLifecycle } from "./appInstanceLifecycle";
 import type {
   AppId,
@@ -18,6 +18,8 @@ export type WindowStore = {
   activeAppId: AppId | null;
   zOrder: AppId[];
   workspaceSize: WorkspaceSize | null;
+  startupAppsInitialized: boolean;
+  initializeStartupApps: () => void;
   open: (appId: AppId) => void;
   activate: (appId: AppId) => void;
   close: (appId: AppId) => void;
@@ -135,6 +137,48 @@ export const useWindowStore = create<WindowStore>((set, get) => ({
   activeAppId: null,
   zOrder: [],
   workspaceSize: null,
+  startupAppsInitialized: false,
+
+  initializeStartupApps: () =>
+    set((state) => {
+      if (state.startupAppsInitialized) return state;
+
+      const instances = { ...state.instances };
+      const zOrder = [...state.zOrder];
+      let nextZOrder = zOrder;
+
+      for (const appId of startupAppIds) {
+        if (instances[appId]) continue;
+
+        const instanceId = nextInstanceId++;
+        instances[appId] = {
+          appId,
+          instanceId,
+          lifecycle: createAppInstanceLifecycle({
+            instanceId,
+            revision: 0,
+            isClosing: false,
+          }),
+          normalBounds: getInitialBounds(
+            appId,
+            nextZOrder.length,
+            state.workspaceSize,
+          ),
+          isMinimized: true,
+          isMaximized: false,
+          isClosing: false,
+          lifecycleRevision: 0,
+          geometryRevision: 0,
+        };
+        nextZOrder = [...nextZOrder, appId];
+      }
+
+      return {
+        instances,
+        zOrder: nextZOrder,
+        startupAppsInitialized: true,
+      };
+    }),
 
   open: (appId) =>
     set((state) => {

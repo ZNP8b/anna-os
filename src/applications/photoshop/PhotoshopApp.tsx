@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { useReducedMotion } from "motion/react";
 import {
   Circle,
@@ -44,8 +44,6 @@ const stageOrder: Record<PhotoshopPlaybackStage, number> = {
 export function PhotoshopApp() {
   const lifecycle = useAppInstanceLifecycleSource();
   const [playback] = useState(() => createPhotoshopPlayback(lifecycle));
-  const appRoot = useRef<HTMLDivElement>(null);
-  const initialActivationUsed = useRef(false);
   const snapshot = useSyncExternalStore(
     playback.subscribe,
     playback.getSnapshot,
@@ -61,31 +59,6 @@ export function PhotoshopApp() {
   useEffect(() => {
     playback.setReducedMotionPreference(prefersReducedMotion);
   }, [playback, prefersReducedMotion]);
-
-  useEffect(() => {
-    const root = appRoot.current;
-    if (!root) return;
-
-    let timer: ReturnType<typeof setTimeout> | null = null;
-    const activateInitialPlayback = () => {
-      if (initialActivationUsed.current) return;
-
-      initialActivationUsed.current = true;
-      if (timer !== null) {
-        clearTimeout(timer);
-        timer = null;
-      }
-      playback.start();
-    };
-
-    root.addEventListener("click", activateInitialPlayback);
-    timer = setTimeout(activateInitialPlayback, 15_000);
-
-    return () => {
-      root.removeEventListener("click", activateInitialPlayback);
-      if (timer !== null) clearTimeout(timer);
-    };
-  }, [playback]);
 
   const visibility: CreamAdvertisingCardVisibility = {
     headline: stageOrder[snapshot.stage] >= stageOrder.headline,
@@ -110,7 +83,7 @@ export function PhotoshopApp() {
   );
 
   return (
-    <div className={styles.app} ref={appRoot}>
+    <div className={styles.app}>
       <header className={styles.documentBar}>
         <div className={styles.document}>
           <span className={styles.appMark} aria-hidden="true">

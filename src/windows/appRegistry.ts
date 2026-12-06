@@ -90,3 +90,9 @@ export const appRegistry = {
 } satisfies Record<string, AppDefinition>;
 
 export type AppId = keyof typeof appRegistry;
+
+export const startupAppIds = [
+  "aiStudio",
+  "photoshop",
+  "browser",
+] satisfies readonly AppId[];

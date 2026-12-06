@@ -15,7 +15,14 @@ export function Desktop({ introActive = false }: { introActive?: boolean }) {
   const [workspaceRef, workspaceBounds] = useMeasure();
   const workspaceSize = useWindowStore((state) => state.workspaceSize);
   const setWorkspaceSize = useWindowStore((state) => state.setWorkspaceSize);
+  const initializeStartupApps = useWindowStore(
+    (state) => state.initializeStartupApps,
+  );
   const layoutMode = selectWindowLayoutMode(workspaceSize);
+
+  useEffect(() => {
+    initializeStartupApps();
+  }, [initializeStartupApps]);
 
   useEffect(() => {
     if (workspaceBounds.width <= 0 || workspaceBounds.height <= 0) return;
