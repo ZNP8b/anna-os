@@ -50,6 +50,74 @@
   user-select: none;
 }
 
+.tooltip {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(100% + var(--space-2));
+  left: 50%;
+  max-width: calc(100vw - 2 * var(--space-4));
+  padding: var(--space-1) var(--space-2);
+  border-radius: 0.25rem;
+  background: var(--color-foreground);
+  color: var(--color-surface);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-align: center;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  translate: -50% 0;
+  transition:
+    opacity 120ms ease,
+    visibility 120ms ease;
+}
+
+.app:hover .tooltip,
+.app:focus-visible .tooltip {
+  opacity: 1;
+  visibility: visible;
+}
+
+.app:focus-visible {
+  outline: 2px solid var(--color-foreground);
+  outline-offset: 3px;
+}
+
+.app:hover,
+.app:focus-visible {
+  z-index: 1;
+}
+
+.app[data-window-state="open"]::after,
+.app[data-window-state="active"]::after,
+.app[data-window-state="minimized"]::after {
+  position: absolute;
+  bottom: -0.5rem;
+  left: 50%;
+  width: 0.35rem;
+  height: 0.35rem;
+  border-radius: 50%;
+  background: var(--color-muted);
+  content: "";
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.app[data-window-state="active"]::after {
+  width: 0.45rem;
+  height: 0.45rem;
+  background: var(--color-accent-strong);
+}
+
+.app[data-window-state="minimized"]::after {
+  border: 1px solid var(--color-muted);
+  background: transparent;
+}
+
 .photoshop {
   background: #001e36;
   color: #31a8ff;

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from "react";
 import type { PointerEvent } from "react";
 import {
   motion,
+  useAnimationControls,
   useMotionValue,
   useSpring,
   useTransform,
@@ -332,10 +333,12 @@ export function DesktopDock({
             ) : (
               <motion.span
                 className={`${styles.app} ${styles[app.tone]}`}
-                title={name}
                 style={{ x: offsets[index], scale: scales[index] }}
               >
                 {app.mark}
+                <span className={styles.tooltip} role="tooltip">
+                  {name}
+                </span>
               </motion.span>
             )}
           </span>
@@ -362,6 +365,7 @@ function RegisteredDockItem({
 }) {
   const instance = useWindowStore(selectWindowInstance(appId));
   const isActive = useWindowStore((state) => state.activeAppId === appId);
+  const bounceControls = useAnimationControls();
   const windowState = !instance
     ? "closed"
     : instance.isMinimized
@@ -370,16 +374,33 @@ function RegisteredDockItem({
         ? "active"
         : "open";
 
+  const handleClick = () => {
+    const windowStore = useWindowStore.getState();
+    const isClosed = !windowStore.instances[appId];
+
+    windowStore.open(appId);
+    if (isClosed) {
+      void bounceControls.start({
+        y: [0, -12, 0],
+        transition: { duration: 0.32, ease: "easeOut" },
+      });
+    }
+  };
+
   return (
     <motion.button
       className={`${styles.app} ${styles[tone]}`}
       type="button"
-      title={name}
       data-window-state={windowState}
       style={{ x: offset, scale }}
-      onClick={() => useWindowStore.getState().open(appId)}
+      animate={bounceControls}
+      whileTap={{ filter: "brightness(0.82)" }}
+      onClick={handleClick}
     >
       {mark}
+      <span className={styles.tooltip} role="tooltip">
+        {name}
+      </span>
     </motion.button>
   );
 }
