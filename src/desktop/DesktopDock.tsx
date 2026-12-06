@@ -54,7 +54,7 @@ const MAGNIFICATION = {
 };
 
 const dockApps: DockApp[] = [
-  { name: "Photoshop", mark: "Ps", tone: "photoshop" },
+  { appId: "photoshop", name: "Photoshop", mark: "Ps", tone: "photoshop" },
   { name: "Illustrator", mark: "Ai", tone: "illustrator" },
   { name: "InDesign", mark: "Id", tone: "indesign" },
   { name: "Figma", mark: "Fg", tone: "figma" },

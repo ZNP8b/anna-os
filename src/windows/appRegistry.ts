@@ -3,6 +3,7 @@ import {
   Bot,
   BriefcaseBusiness,
   Mail,
+  Layers3,
   UserRound,
   type LucideIcon,
 } from "lucide-react";
@@ -13,6 +14,7 @@ import { AIStudioApp } from "../applications/ai-studio/AIStudioApp";
 import { ContactsApp } from "../applications/contacts/ContactsApp";
 import { ResumeApp } from "../applications/resume/ResumeApp";
 import { WorksApp } from "../applications/works/WorksApp";
+import { PhotoshopApp } from "../applications/photoshop/PhotoshopApp";
 
 export type AppDefinition = {
   title: string;
@@ -66,6 +68,14 @@ export const appRegistry = {
     contentLayout: "application",
     initialBounds: { x: 120, y: 40, width: 1000, height: 700 },
     minimumSize: { width: 480, height: 360 },
+  },
+  photoshop: {
+    title: "Photoshop",
+    Icon: Layers3,
+    Component: PhotoshopApp,
+    contentLayout: "application",
+    initialBounds: { x: 88, y: 28, width: 1100, height: 750 },
+    minimumSize: { width: 360, height: 320 },
   },
 } satisfies Record<string, AppDefinition>;
 

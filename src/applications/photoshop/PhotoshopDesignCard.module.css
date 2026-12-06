@@ -1,0 +1,179 @@
+.presentation {
+  container: cream-presentation / size;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  place-items: center;
+}
+
+.card {
+  --card-ink: #4d352c;
+  --card-muted: #755c50;
+  --card-accent: #87513e;
+  --card-inset: 8.5%;
+  --card-copy-width: 43%;
+
+  container: cream-card / inline-size;
+  position: relative;
+  width: min(100%, 75cqh);
+  aspect-ratio: 3 / 4;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid rgb(255 255 255 / 28%);
+  border-radius: 3px;
+  background: #ead2bc;
+  box-shadow:
+    0 24px 60px rgb(0 0 0 / 30%),
+    0 2px 8px rgb(0 0 0 / 18%);
+  color: var(--card-ink);
+}
+
+.photo,
+.wash {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.photo {
+  z-index: -2;
+  object-fit: cover;
+}
+
+.wash {
+  z-index: -1;
+  background:
+    linear-gradient(
+      90deg,
+      rgb(250 237 222 / 36%) 0%,
+      rgb(250 237 222 / 15%) 40%,
+      transparent 68%
+    ),
+    linear-gradient(0deg, rgb(91 54 37 / 12%), transparent 28%);
+}
+
+.copy {
+  position: absolute;
+  top: 15.5%;
+  left: var(--card-inset);
+  width: var(--card-copy-width);
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 2.2cqi;
+  margin: 0 0 5.2cqi;
+  color: var(--card-accent);
+  font-size: clamp(8px, 2.5cqi, 12px);
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.eyebrowRule {
+  width: 6.8cqi;
+  height: 1px;
+  flex: none;
+  background: var(--card-accent);
+}
+
+.copy h2 {
+  margin: 0;
+  color: var(--card-ink);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(15px, 6.3cqi, 31px);
+  font-weight: 400;
+  letter-spacing: -0.065em;
+  line-height: 0.98;
+}
+
+.copy h2 span {
+  font-style: italic;
+  letter-spacing: -0.045em;
+}
+
+.subtitle {
+  margin: 4.2cqi 0 0;
+  color: var(--card-muted);
+  font-size: clamp(10px, 3.2cqi, 16px);
+  font-weight: 450;
+  letter-spacing: 0.02em;
+}
+
+.divider {
+  display: block;
+  width: 14cqi;
+  height: 1px;
+  margin: 7.5cqi 0 5.3cqi;
+  background: rgb(113 78 61 / 45%);
+}
+
+.benefits {
+  display: grid;
+  gap: 2.5cqi;
+  margin: 0;
+  padding: 0;
+  color: var(--card-muted);
+  font-size: clamp(9px, 2.65cqi, 13px);
+  font-weight: 500;
+  letter-spacing: 0.025em;
+  line-height: 1.25;
+  list-style: none;
+}
+
+.benefits li {
+  display: flex;
+  align-items: center;
+  gap: 2.2cqi;
+}
+
+.benefits li::before {
+  width: 1.1cqi;
+  height: 1.1cqi;
+  flex: none;
+  border-radius: 50%;
+  background: var(--card-accent);
+  content: "";
+}
+
+.artMark {
+  position: absolute;
+  top: 10.2%;
+  left: 8.5%;
+  display: flex;
+  gap: 1.4cqi;
+}
+
+.artMark span {
+  width: 0.9cqi;
+  height: 0.9cqi;
+  border-radius: 50%;
+  background: var(--card-accent);
+  opacity: 0.7;
+}
+
+.artMark span:nth-child(2) {
+  opacity: 0.38;
+}
+
+.artMark span:nth-child(3) {
+  opacity: 0.2;
+}
+
+.demoLabel {
+  position: absolute;
+  right: var(--card-inset);
+  bottom: 5%;
+  margin: 0;
+  color: var(--card-muted);
+  font-size: clamp(7px, 1.7cqi, 9px);
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-align: right;
+  text-transform: uppercase;
+}
