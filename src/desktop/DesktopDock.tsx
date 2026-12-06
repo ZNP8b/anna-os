@@ -1,3 +1,11 @@
+import { useCallback, useEffect, useRef } from "react";
+import type { PointerEvent } from "react";
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useTransform,
+} from "motion/react";
 import styles from "./DesktopDock.module.css";
 
 type DockApp = {
@@ -12,6 +20,30 @@ type DockApp = {
     | "pdf";
 };
 
+type DockSlotMetrics = {
+  centerX: number;
+  bottom: number;
+  width: number;
+  height: number;
+};
+
+type DockMetrics = {
+  left: number;
+  top: number;
+  slots: DockSlotMetrics[];
+  viewportWidth: number;
+};
+
+const MAGNIFICATION = {
+  peakScale: 1.5,
+  influenceRadius: 135,
+  spring: {
+    mass: 0.2,
+    stiffness: 220,
+    damping: 24,
+  },
+};
+
 const dockApps: DockApp[] = [
   { name: "Photoshop", mark: "Ps", tone: "photoshop" },
   { name: "Illustrator", mark: "Ai", tone: "illustrator" },
@@ -21,24 +53,287 @@ const dockApps: DockApp[] = [
   { name: "PDF Reader", mark: "PDF", tone: "pdf" },
 ];
 
-export function DesktopDock({ hidden = false }: { hidden?: boolean }) {
+function getTargetScale(
+  pointerX: number,
+  pointerY: number,
+  isActive: number,
+  metrics: DockMetrics | null,
+  itemIndex: number,
+) {
+  if (!isActive || !metrics) return 1;
+
+  const requestedSizes = metrics.slots.map(
+    ({ centerX, bottom, width, height }) => {
+      const centerY = bottom - height / 2;
+      const distance = Math.hypot(pointerX - centerX, pointerY - centerY);
+      const normalizedDistance = Math.min(
+        distance / MAGNIFICATION.influenceRadius,
+        1,
+      );
+      const weight = (1 - normalizedDistance ** 2) ** 2;
+      const verticalScale = Math.max(
+        1,
+        Math.min(MAGNIFICATION.peakScale, (metrics.top + bottom) / height),
+      );
+
+      return width * (1 + (verticalScale - 1) * weight);
+    },
+  );
+
+  const deltas = requestedSizes.map(
+    (size, index) => size - metrics.slots[index].width,
+  );
+  const totalDelta = deltas.reduce((total, delta) => total + delta, 0);
+  let minimumLeft = Number.POSITIVE_INFINITY;
+  let maximumRight = Number.NEGATIVE_INFINITY;
+  let baselineMinimumLeft = Number.POSITIVE_INFINITY;
+  let baselineMaximumRight = Number.NEGATIVE_INFINITY;
+
+  metrics.slots.forEach((slot, index) => {
+    const previousDelta = deltas
+      .slice(0, index)
+      .reduce((total, delta) => total + delta, 0);
+    const offset = previousDelta + deltas[index] / 2 - totalDelta / 2;
+    const baselineLeft = metrics.left + slot.centerX - slot.width / 2;
+    const baselineRight = metrics.left + slot.centerX + slot.width / 2;
+
+    baselineMinimumLeft = Math.min(baselineMinimumLeft, baselineLeft);
+    baselineMaximumRight = Math.max(baselineMaximumRight, baselineRight);
+    minimumLeft = Math.min(
+      minimumLeft,
+      metrics.left + slot.centerX + offset - requestedSizes[index] / 2,
+    );
+    maximumRight = Math.max(
+      maximumRight,
+      metrics.left + slot.centerX + offset + requestedSizes[index] / 2,
+    );
+  });
+
+  const leftExpansion = baselineMinimumLeft - minimumLeft;
+  const rightExpansion = maximumRight - baselineMaximumRight;
+  const leftRoom = Math.max(0, baselineMinimumLeft);
+  const rightRoom = Math.max(0, metrics.viewportWidth - baselineMaximumRight);
+  const horizontalLimit = Math.min(
+    1,
+    leftExpansion > 0 ? leftRoom / leftExpansion : 1,
+    rightExpansion > 0 ? rightRoom / rightExpansion : 1,
+  );
+
+  const slot = metrics.slots[itemIndex];
+  const boundedDelta = deltas[itemIndex] * Math.max(0, horizontalLimit);
+  return (slot.width + boundedDelta) / slot.width;
+}
+
+export function DesktopDock({
+  hidden = false,
+  interactive = true,
+  magnificationEnabled = true,
+}: {
+  hidden?: boolean;
+  interactive?: boolean;
+  magnificationEnabled?: boolean;
+}) {
+  const dockRef = useRef<HTMLDivElement>(null);
+  const slotRefs = useRef<Array<HTMLSpanElement | null>>([]);
+  const metricsRef = useRef<DockMetrics | null>(null);
+  const pointerX = useMotionValue(0);
+  const pointerY = useMotionValue(0);
+  const pointerActive = useMotionValue(0);
+  const pointerClientPosition = useRef<{ x: number; y: number } | null>(null);
+
+  const measureDock = useCallback(() => {
+    const dock = dockRef.current;
+    if (!dock) return;
+
+    const dockRect = dock.getBoundingClientRect();
+    const slots = slotRefs.current.map((slot) => {
+      if (!slot) return null;
+
+      const { x, y, width, height } = slot.getBoundingClientRect();
+      return {
+        centerX: x - dockRect.left + width / 2,
+        bottom: y - dockRect.top + height,
+        width,
+        height,
+      };
+    });
+
+    const measuredSlots = slots.filter(
+      (slot): slot is DockSlotMetrics => slot !== null,
+    );
+    if (measuredSlots.length !== dockApps.length) return;
+
+    metricsRef.current = {
+      left: dockRect.left,
+      top: dockRect.top,
+      slots: measuredSlots,
+      viewportWidth: document.documentElement.clientWidth,
+    };
+
+    if (pointerActive.get()) {
+      const pointer = pointerClientPosition.current;
+      if (pointer) {
+        pointerX.set(pointer.x - dockRect.left);
+        pointerY.set(pointer.y - dockRect.top);
+      }
+    }
+  }, [pointerActive, pointerX, pointerY]);
+
+  const updatePointer = (event: PointerEvent<HTMLDivElement>) => {
+    if (
+      hidden ||
+      !interactive ||
+      !magnificationEnabled ||
+      (event.pointerType !== "mouse" &&
+        !(event.pointerType === "pen" && event.buttons === 0))
+    ) {
+      return;
+    }
+
+    const metrics = metricsRef.current;
+    if (!metrics) return;
+
+    pointerClientPosition.current = {
+      x: event.clientX,
+      y: event.clientY,
+    };
+    pointerX.set(event.clientX - metrics.left);
+    pointerY.set(event.clientY - metrics.top);
+    pointerActive.set(1);
+  };
+
+  const resetPointer = () => {
+    pointerActive.set(0);
+  };
+
+  const handlePointerEnter = (event: PointerEvent<HTMLDivElement>) => {
+    measureDock();
+    updatePointer(event);
+  };
+
+  const sizeTarget0 = useTransform<number, number>(
+    [pointerX, pointerY, pointerActive],
+    ([x, y, active]) =>
+      getTargetScale(x, y, active, metricsRef.current, 0),
+  );
+  const sizeTarget1 = useTransform<number, number>(
+    [pointerX, pointerY, pointerActive],
+    ([x, y, active]) =>
+      getTargetScale(x, y, active, metricsRef.current, 1),
+  );
+  const sizeTarget2 = useTransform<number, number>(
+    [pointerX, pointerY, pointerActive],
+    ([x, y, active]) =>
+      getTargetScale(x, y, active, metricsRef.current, 2),
+  );
+  const sizeTarget3 = useTransform<number, number>(
+    [pointerX, pointerY, pointerActive],
+    ([x, y, active]) =>
+      getTargetScale(x, y, active, metricsRef.current, 3),
+  );
+  const sizeTarget4 = useTransform<number, number>(
+    [pointerX, pointerY, pointerActive],
+    ([x, y, active]) =>
+      getTargetScale(x, y, active, metricsRef.current, 4),
+  );
+  const sizeTarget5 = useTransform<number, number>(
+    [pointerX, pointerY, pointerActive],
+    ([x, y, active]) =>
+      getTargetScale(x, y, active, metricsRef.current, 5),
+  );
+
+  const scale0 = useSpring(sizeTarget0, MAGNIFICATION.spring);
+  const scale1 = useSpring(sizeTarget1, MAGNIFICATION.spring);
+  const scale2 = useSpring(sizeTarget2, MAGNIFICATION.spring);
+  const scale3 = useSpring(sizeTarget3, MAGNIFICATION.spring);
+  const scale4 = useSpring(sizeTarget4, MAGNIFICATION.spring);
+  const scale5 = useSpring(sizeTarget5, MAGNIFICATION.spring);
+  const scales = [scale0, scale1, scale2, scale3, scale4, scale5];
+
+  const offset0 = useTransform<number, number>(scales, (values) =>
+    getItemOffset(values, 0, metricsRef.current),
+  );
+  const offset1 = useTransform<number, number>(scales, (values) =>
+    getItemOffset(values, 1, metricsRef.current),
+  );
+  const offset2 = useTransform<number, number>(scales, (values) =>
+    getItemOffset(values, 2, metricsRef.current),
+  );
+  const offset3 = useTransform<number, number>(scales, (values) =>
+    getItemOffset(values, 3, metricsRef.current),
+  );
+  const offset4 = useTransform<number, number>(scales, (values) =>
+    getItemOffset(values, 4, metricsRef.current),
+  );
+  const offset5 = useTransform<number, number>(scales, (values) =>
+    getItemOffset(values, 5, metricsRef.current),
+  );
+  const offsets = [offset0, offset1, offset2, offset3, offset4, offset5];
+
+  useEffect(() => {
+    if (hidden || !interactive || !magnificationEnabled) {
+      pointerActive.set(0);
+    }
+  }, [hidden, interactive, magnificationEnabled, pointerActive]);
+
+  useEffect(() => {
+    measureDock();
+    window.addEventListener("resize", measureDock);
+
+    return () => {
+      window.removeEventListener("resize", measureDock);
+    };
+  }, [measureDock]);
+
   return (
     <div
+      ref={dockRef}
       className={`${styles.dock} ${hidden ? styles.hidden : ""}`}
       data-shell-chrome
       data-boot-part="dock"
       aria-hidden="true"
+      onPointerEnter={handlePointerEnter}
+      onPointerMove={updatePointer}
+      onPointerLeave={resetPointer}
+      onPointerCancel={resetPointer}
+      onLostPointerCapture={resetPointer}
     >
-      {dockApps.map((app) => (
+      {dockApps.map((app, index) => (
         <span
-          className={`${styles.app} ${styles[app.tone]}`}
+          className={styles.slot}
           key={app.name}
-          title={app.name}
+          ref={(element) => {
+            slotRefs.current[index] = element;
+          }}
           aria-hidden="true"
         >
-          {app.mark}
+          <motion.span
+            className={`${styles.app} ${styles[app.tone]}`}
+            title={app.name}
+            style={{ x: offsets[index], scale: scales[index] }}
+          >
+            {app.mark}
+          </motion.span>
         </span>
       ))}
     </div>
   );
+}
+
+function getItemOffset(
+  scales: number[],
+  itemIndex: number,
+  metrics: DockMetrics | null,
+) {
+  if (!metrics) return 0;
+
+  const deltas = scales.map(
+    (scale, index) => metrics.slots[index].width * (scale - 1),
+  );
+  const previousDelta = deltas
+    .slice(0, itemIndex)
+    .reduce((total, delta) => total + delta, 0);
+  const totalDelta = deltas.reduce((total, delta) => total + delta, 0);
+
+  return previousDelta + deltas[itemIndex] / 2 - totalDelta / 2;
 }

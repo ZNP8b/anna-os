@@ -54,7 +54,11 @@ export function Desktop({ introActive = false }: { introActive?: boolean }) {
         />
         <WindowManager />
       </section>
-      <DesktopDock hidden={layoutMode === "mobile" && activeAppId !== null} />
+      <DesktopDock
+        hidden={layoutMode === "mobile" && activeAppId !== null}
+        interactive={!introActive}
+        magnificationEnabled={layoutMode === "desktop"}
+      />
     </main>
   );
 }
