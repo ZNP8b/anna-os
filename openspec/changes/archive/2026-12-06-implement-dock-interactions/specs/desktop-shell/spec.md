@@ -1,9 +1,31 @@
 # Spec Delta
 
-## MODIFIED Requirements
+## REMOVED Requirements
 
 ### Requirement: Dock displays six non-functional visual placeholders
-Нижний Dock SHALL показывать компактную светлую панель со стилизованными иконками Photoshop, Illustrator, InDesign, Figma, AI Studio и PDF Reader без постоянных текстовых подписей и с сохранением их текущего порядка. Оформление SHALL соответствовать AnnaOS; desktop размеры иконок SHALL сохранять базовый масштаб около 63–65px, mobile-размеры SHALL изолироваться responsive breakpoint, а иконки SHALL выглядеть скруглёнными квадратами, не кругами. Dock SHALL оставаться доступным в desktop presentation и на mobile home, но SHALL быть скрытым при открытом приложении в Mobile App Mode. Элемент, связанный с зарегистрированным приложением, SHALL запускать или активировать его через Window Manager; незарегистрированные приложения остаются inert placeholders.
+**Reason**: Исходный контракт о декоративном Dock и его скрытии при открытом приложении заменяется контрактом с зарегистрированными действиями и постоянно видимым Dock в отдельной системной строке.
+**Migration**: Сохранить шесть иконок, их порядок и размеры; связать только явно зарегистрированные приложения, оставляя остальные placeholders инертными. Dock остаётся вне `.workspace` и видим в Mobile App Mode.
+
+#### Scenario: Dock placeholder icons
+- **WHEN** пользователь просматривает рабочий стол
+- **THEN** Dock содержит шесть различимых стилизованных иконок в указанном порядке на компактной панели без постоянных подписей и не выполняет действие при взаимодействии
+
+#### Scenario: Desktop Dock geometry
+- **WHEN** Dock отображается на desktop
+- **THEN** каждая иконка занимает фиксированный desktop-трек около 63–65px, колонки не схлопываются до intrinsic-ширины текста, а панель остаётся по содержимому и не превышает примерно 580px
+
+#### Scenario: Dock icon shape
+- **WHEN** иконка Dock отображается как квадрат
+- **THEN** её радиус достаточно мал, чтобы сохранялся квадратный силуэт со скруглёнными углами, а не круглая форма
+
+#### Scenario: Hide Dock in mobile app mode
+- **WHEN** мобильное приложение занимает рабочую область
+- **THEN** Dock скрыт, не перекрывает контент и не участвует в клавиатурной навигации; при возврате на mobile home он снова доступен
+
+## ADDED Requirements
+
+### Requirement: Dock stays visible beside the Mobile App Mode workspace
+Нижний Dock SHALL показывать компактную светлую панель со стилизованными иконками Photoshop, Illustrator, InDesign, Figma, AI Studio и PDF Reader без постоянных текстовых подписей и с сохранением их текущего порядка. Оформление SHALL соответствовать AnnaOS; desktop размеры иконок SHALL сохранять базовый масштаб около 63–65px, mobile-размеры SHALL изолироваться responsive breakpoint, а иконки SHALL выглядеть скруглёнными квадратами, не кругами. Dock SHALL оставаться видимым в отдельной системной строке в desktop presentation, на mobile home и при открытом приложении в Mobile App Mode. В Mobile App Mode Dock SHALL оставаться вне `.workspace` и SHALL NOT перекрывать содержимое приложения; magnification в этом режиме выключен. Элемент, связанный с зарегистрированным приложением, SHALL запускать или активировать его через Window Manager; незарегистрированные приложения остаются inert placeholders.
 
 #### Scenario: Dock placeholder icons
 - **WHEN** пользователь просматривает рабочий стол
@@ -17,9 +39,9 @@
 - **WHEN** иконка Dock отображается как квадрат
 - **THEN** её радиус сохраняет квадратный силуэт со скруглёнными углами, а не круглую форму
 
-#### Scenario: Hide Dock in mobile app mode
+#### Scenario: Dock remains visible in mobile app mode
 - **WHEN** мобильное приложение занимает рабочую область
-- **THEN** Dock скрыт, не перекрывает контент и не участвует в клавиатурной навигации; при возврате на mobile home он снова доступен
+- **THEN** Dock остаётся видимым в своей системной строке, не перекрывает приложение и не меняет размеры измеряемого `.workspace`; magnification выключен, а при возврате на mobile home Dock остаётся видимым
 
 #### Scenario: Unregistered application remains a placeholder
 - **WHEN** пользователь активирует Dock item, для которого нет зарегистрированного приложения
@@ -27,9 +49,7 @@
 
 #### Scenario: Dock item represents a registered application
 - **WHEN** Dock item связан с приложением из единого реестра приложений
-- **THEN** его название и доступное имя соответствуют зарегистрированному приложению, а активация выполняется через публичное действие Window Manager
-
-## ADDED Requirements
+- **THEN** его название соответствует зарегистрированному приложению, а активация выполняется через публичное действие Window Manager
 
 ### Requirement: Dock magnification follows pointer distance continuously
 На устройствах с точным hover-указателем Dock SHALL плавно увеличивать иконки в зависимости от расстояния от указателя до их центров. Влияние SHALL плавно ослабевать для соседних иконок и исчезать за пределами заданного радиуса. Магнификация и информационная tooltip SHALL работать для всех шести placeholders независимо от наличия зарегистрированного приложения.
@@ -101,33 +121,3 @@ Dock SHALL отображать производное состояние экз
 #### Scenario: Functional acceptance waits for a real Dock application
 - **WHEN** в Dock ещё нет ни одного реально зарегистрированного приложения
 - **THEN** запуск, активация, восстановление, running indicator и bounce остаются непроверенными пользовательски до подключения первого функционального приложения; фиктивное окно не создаётся
-
-### Requirement: Dock interaction supports keyboard and touch without relying on pointer effects
-Каждый Dock item SHALL иметь семантику доступной кнопки и понятное информационное имя; зарегистрированный item дополнительно SHALL активироваться клавишами Enter/Space. Tooltip SHALL быть дополнением, а не единственным источником названия. На сенсорном вводе magnification SHALL быть отключён, при этом tap feedback и доступная информация сохраняются; на гибридных устройствах magnification доступен только для точного hover-указателя.
-
-#### Scenario: Keyboard focus and activation
-- **WHEN** пользователь перемещает клавиатурный фокус на Dock item
-- **THEN** focus indicator и доступное имя видимы без необходимости показывать tooltip; зарегистрированный item активируется Enter или Space, а placeholder не обещает и не выполняет запуск приложения
-
-#### Scenario: Touch and hybrid pointer input
-- **WHEN** пользователь взаимодействует с Dock касанием либо гибридным устройством с coarse pointer
-- **THEN** tap не запускает hover magnification, остаётся предсказуемая обратная связь нажатия, а точный указатель при его использовании может включить magnification
-
-#### Scenario: Reduced motion is preferred
-- **WHEN** включено `prefers-reduced-motion`
-- **THEN** Dock отключает magnification и bounce, сохраняет немоциональные визуальные состояния и полностью сохраняет действия приложений
-
-### Requirement: Dock interactions respect Boot Sequence and static rendering
-Документ Dock SHALL иметь детерминированную SSR-разметку и SHALL NOT обращаться к `window` или `document` во время server render. Dock SHALL принимать pointer/keyboard activation только когда существующая Boot-архитектура считает его интерактивным; его appearance-анимация SHALL оставаться частью текущего Boot Sequence.
-
-#### Scenario: Server render and hydration
-- **WHEN** Dock prerendered и затем гидратируется
-- **THEN** начальная структура и атрибуты доступности совпадают, а измерение указателя не запускается до пользовательского pointer event
-
-#### Scenario: Dock has not appeared in Boot Sequence
-- **WHEN** Boot Sequence ещё не открыл Dock для взаимодействия
-- **THEN** Dock не принимает pointer или keyboard activation и не создаёт окна
-
-#### Scenario: Dock appears during Boot Sequence
-- **WHEN** существующая последовательность показывает Dock
-- **THEN** она сохраняет текущую анимацию появления, после предусмотренного Boot момента Dock становится интерактивным, не изменяя геометрию workspace

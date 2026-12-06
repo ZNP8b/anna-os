@@ -1,6 +1,6 @@
 # Tasks
 
-Зависимости и границы Apply: блоки реализации 1, 3, 4, 5 и 6 выполняются в отдельных Apply-сессиях строго по порядку. Блок 2 — обязательный пользовательский gate, не Apply. Блок 3 начинается только после успешной промежуточной визуальной приёмки блока 1; блок 4 — после Window Manager integration блока 3.
+Зависимости и границы Apply: блоки реализации 1, 3, 4, 5 и Final Review выполняются в отдельных Apply-сессиях строго по порядку. Блок 2 — обязательный пользовательский gate, не Apply. Блок 3 начинается только после успешной промежуточной визуальной приёмки блока 1; блок 4 — после Window Manager integration блока 3; блок 5 — после блока 4; Final Review — после блока 5.
 
 ## 1. Dock Magnification Effect — отдельный Apply
 
@@ -27,14 +27,12 @@
 - [x] 4.3 Добавить короткий bounce только при фактическом открытии закрытого зарегистрированного приложения; исключить placeholders, повторную активацию и восстановление из bounce. Статически проверить условия перехода lifecycle.
 - [x] 4.4 Зафиксировать, что пользовательская проверка запуска, активации, восстановления, running indicator и bounce будет возможна после подключения первого функционального Dock-приложения. Не добавлять фиктивные приложения ради этого review.
 
-## 5. Accessibility & Compatibility — отдельный Apply после блока 4
+## 5. Dock remains visible in Mobile App Mode — отдельный Apply после блока 4
 
-- [ ] 5.1 Обеспечить семантические кнопки, понятные доступные имена и keyboard activation для функциональных items, доступные информационные имена placeholders, keyboard-focus tooltip и touch feedback. Проверить семантику, focus, inert/disabled поведение и Enter/Space статическим review; доступность не зависит от tooltip.
-- [ ] 5.2 Отключить magnification и bounce для coarse/touch pointer и при `prefers-reduced-motion`, оставив функциональность и различимые немоциональные состояния. Проверить pointerType/capability и reduced-motion условия статическим review.
-- [ ] 5.3 Синхронизировать интерактивность и `inert`/ARIA Dock с существующим Boot state, сохранив `data-boot-part="dock"` и появление Dock. Проверить детерминированные initial values, SSR-safe event-only DOM access и отсутствие изменений React-дерева до hydration статическим review.
-- [ ] 5.4 Сохранить скрытие Dock в Mobile App Mode и ограничивать magnification/tooltip, когда эффект не помещается в viewport. Статически проверить, что Dock остаётся вне `.workspace`/`react-use-measure`, не меняет window bounds, maximize, SystemBar, mobile geometry или горизонтальный overflow.
+- [x] 5.1 Оставить Dock видимым и на mobile home, и при открытом приложении в Mobile App Mode; не связывать его visibility с `activeAppId`. Сохранить отключённую magnification в Mobile App Mode.
+- [x] 5.2 Статически проверить, что Dock остаётся в отдельной строке вне `.workspace`, не перекрывает приложение и не меняет измеряемую рабочую область, оконные bounds или геометрию System Bar.
 
-## 6. Final Review — отдельный Apply
+## 6. Final Review — отдельный Apply после блока 5
 
-- [ ] 6.1 Выполнить разрешённые проверки `npm run lint`, `npm run typecheck`, `openspec validate implement-dock-interactions` и `git diff --check`; зафиксировать результаты. Не запускать тесты, сборки, Playwright, браузерную автоматизацию или deployment.
-- [ ] 6.2 Подготовить чек-лист финальной пользовательской визуальной и функциональной приёмки: magnification/hit targets, workspace и максимизированные окна, tooltips и состояния Dock, keyboard/touch/reduced motion, мобильный режим, Boot Sequence, а для первого функционального приложения — запуск/активация/восстановление/running indicator/bounce. Пользовательская приёмка обязательна; после неё остановить change и не архивировать без отдельного запроса.
+- [x] 6.1 Повторно выполнить разрешённые проверки `npm run lint`, `npm run typecheck`, `openspec validate implement-dock-interactions` и `git diff --check`; зафиксировать результаты. Не запускать тесты, сборки, Playwright, браузерную автоматизацию или deployment.
+- [x] 6.2 Подготовить чек-лист финальной пользовательской визуальной и функциональной приёмки: magnification/hit targets, workspace и максимизированные окна, tooltips и состояния Dock, постоянная видимость Dock во время Mobile App Mode без перекрытия приложения, а для первого функционального приложения — запуск/активация/восстановление/running indicator/bounce. Пользовательская приёмка обязательна; после неё остановить change и не архивировать без отдельного запроса.

@@ -134,11 +134,9 @@ function getTargetScale(
 }
 
 export function DesktopDock({
-  hidden = false,
   interactive = true,
   magnificationEnabled = true,
 }: {
-  hidden?: boolean;
   interactive?: boolean;
   magnificationEnabled?: boolean;
 }) {
@@ -190,7 +188,6 @@ export function DesktopDock({
 
   const updatePointer = (event: PointerEvent<HTMLDivElement>) => {
     if (
-      hidden ||
       !interactive ||
       !magnificationEnabled ||
       (event.pointerType !== "mouse" &&
@@ -280,10 +277,10 @@ export function DesktopDock({
   const offsets = [offset0, offset1, offset2, offset3, offset4, offset5];
 
   useEffect(() => {
-    if (hidden || !interactive || !magnificationEnabled) {
+    if (!interactive || !magnificationEnabled) {
       pointerActive.set(0);
     }
-  }, [hidden, interactive, magnificationEnabled, pointerActive]);
+  }, [interactive, magnificationEnabled, pointerActive]);
 
   useEffect(() => {
     measureDock();
@@ -297,7 +294,7 @@ export function DesktopDock({
   return (
     <div
       ref={dockRef}
-      className={`${styles.dock} ${hidden ? styles.hidden : ""}`}
+      className={styles.dock}
       data-shell-chrome
       data-boot-part="dock"
       aria-hidden="true"

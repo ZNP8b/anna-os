@@ -17,11 +17,6 @@
   overflow: visible;
 }
 
-.hidden {
-  visibility: hidden;
-  pointer-events: none;
-}
-
 .slot {
   position: relative;
   display: block;

@@ -14,7 +14,6 @@ import styles from "./Desktop.module.css";
 export function Desktop({ introActive = false }: { introActive?: boolean }) {
   const [workspaceRef, workspaceBounds] = useMeasure();
   const workspaceSize = useWindowStore((state) => state.workspaceSize);
-  const activeAppId = useWindowStore((state) => state.activeAppId);
   const setWorkspaceSize = useWindowStore((state) => state.setWorkspaceSize);
   const layoutMode = selectWindowLayoutMode(workspaceSize);
 
@@ -55,7 +54,6 @@ export function Desktop({ introActive = false }: { introActive?: boolean }) {
         <WindowManager />
       </section>
       <DesktopDock
-        hidden={layoutMode === "mobile" && activeAppId !== null}
         interactive={!introActive}
         magnificationEnabled={layoutMode === "desktop"}
       />
