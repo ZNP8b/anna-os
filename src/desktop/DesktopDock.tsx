@@ -58,7 +58,7 @@ const dockApps: DockApp[] = [
   { name: "Illustrator", mark: "Ai", tone: "illustrator" },
   { name: "InDesign", mark: "Id", tone: "indesign" },
   { name: "Figma", mark: "Fg", tone: "figma" },
-  { name: "AI Studio", mark: "AI", tone: "aiStudio" },
+  { appId: "aiStudio", name: "AI Studio", mark: "AI", tone: "aiStudio" },
   { name: "PDF Reader", mark: "PDF", tone: "pdf" },
 ];
 

@@ -336,6 +336,7 @@ export function WindowFrame({
               </header>
               <div
                 className={styles.content}
+                data-content-layout={definition.contentLayout}
                 role="region"
                 aria-label={`${definition.title} — содержимое`}
                 tabIndex={0}
