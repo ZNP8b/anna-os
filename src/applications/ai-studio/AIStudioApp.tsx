@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { useStore } from "zustand";
-import { Bot, Plus } from "lucide-react";
+import { Bot, Download, Plus, X } from "lucide-react";
+import { useMediaQuery } from "usehooks-ts";
 import { useAppInstanceLifecycleSource } from "../AppInstanceContext";
 import { createAiStudioStore } from "./aiStudioStore";
 import { ScriptedPromptComposer } from "./ScriptedPromptComposer";
 import { demoConversation } from "./conversation";
+import { publicAssetUrl } from "../../shared/publicAssetUrl";
 import styles from "./AIStudioApp.module.css";
 
 export function AIStudioApp() {
@@ -13,21 +15,68 @@ export function AIStudioApp() {
   const [store] = useState(() => createAiStudioStore(lifecycleSource));
   const historyRef = useRef<HTMLDivElement>(null);
   const historyWasAtEnd = useRef(true);
-  const prefersReducedMotion = useReducedMotion() ?? false;
+  const automaticMode = useMediaQuery("(pointer: coarse) and (hover: none)", {
+    initializeWithValue: false,
+  });
+  const prefersReducedMotion =
+    useMediaQuery("(prefers-reduced-motion: reduce)", {
+      initializeWithValue: false,
+    }) || false;
   useEffect(() => {
     store.mount();
     return () => store.dispose();
   }, [store]);
+  useEffect(() => {
+    store.getState().setReducedMotionPreference(prefersReducedMotion);
+  }, [prefersReducedMotion, store]);
   const turnIndex = useStore(store, (state) => state.turnIndex);
   const revealedCount = useStore(store, (state) => state.revealedCount);
   const messages = useStore(store, (state) => state.messages);
   const phase = useStore(store, (state) => state.phase);
+  const responseRevealedCount = useStore(
+    store,
+    (state) => state.responseRevealedCount,
+  );
   const turn = demoConversation.turns[turnIndex];
   const prompt = Array.from(turn.prompt).slice(0, revealedCount).join("");
   const resetConversation = useStore(
     store,
     (state) => state.resetConversation,
   );
+  const cancelCurrentOperation = useStore(
+    store,
+    (state) => state.cancelCurrentOperation,
+  );
+  const responseStatus = useStore(store, (state) => state.responseStatus);
+  const imageStatus = useStore(store, (state) => state.imageStatus);
+  const lastAssistantMessage = [...messages]
+    .reverse()
+    .find((message) => message.role === "assistant");
+  const canCancelPlayback =
+    phase === "responseStreaming" ||
+    phase === "imageGenerating" ||
+    phase === "imageLoading";
+  const playbackStatus =
+    phase === "responseStreaming"
+      ? "AI Studio формирует подготовленный ответ…"
+      : phase === "imageGenerating"
+        ? "Создаю изображение…"
+        : phase === "imageLoading"
+          ? "Загружаю изображение…"
+          : lastAssistantMessage?.imageStatus === "canceled" ||
+              imageStatus === "canceled"
+            ? "Создание изображения отменено."
+            : lastAssistantMessage?.playbackStatus === "canceled" ||
+                responseStatus === "canceled"
+              ? "Ответ остановлен."
+              : lastAssistantMessage?.imageStatus === "error" ||
+                  imageStatus === "error"
+                ? "Не удалось загрузить изображение."
+                : lastAssistantMessage?.playbackStatus === "complete"
+                  ? phase === "conversationComplete"
+                    ? "Ответ готов. Диалог завершён."
+                    : "Ответ готов. Доступно следующее уточнение."
+                  : "";
 
   useEffect(() => {
     const history = historyRef.current;
@@ -45,7 +94,12 @@ export function AIStudioApp() {
       behavior: prefersReducedMotion ? "auto" : "smooth",
     });
     historyWasAtEnd.current = true;
-  }, [messages.length, prefersReducedMotion]);
+  }, [
+    messages.length,
+    prefersReducedMotion,
+    responseRevealedCount,
+    imageStatus,
+  ]);
 
   function handleHistoryScroll() {
     const history = historyRef.current;
@@ -124,6 +178,65 @@ export function AIStudioApp() {
                       {message.role === "user" ? "Вы" : "AI Studio"}
                     </p>
                     <p className={styles.messageText}>{message.content}</p>
+                    {message.playbackStatus === "canceled" && (
+                      <p className={styles.imageStatus}>Ответ остановлен.</p>
+                    )}
+                    {message.image && (
+                      <figure className={styles.result}>
+                        {message.imageStatus === "ready" ||
+                        message.imageStatus === "loading" ? (
+                          <motion.img
+                            className={styles.resultImage}
+                            src={
+                              publicAssetUrl(message.image.src) ??
+                              message.image.src
+                            }
+                            alt={message.image.alt}
+                            width={message.image.width}
+                            height={message.image.height}
+                            initial={
+                              prefersReducedMotion
+                                ? false
+                                : { filter: "blur(12px)" }
+                            }
+                            animate={{
+                              filter:
+                                prefersReducedMotion ||
+                                message.imageStatus === "ready"
+                                  ? "blur(0px)"
+                                  : "blur(12px)",
+                            }}
+                            transition={{
+                              duration: prefersReducedMotion ? 0 : 0.45,
+                              ease: "easeOut",
+                            }}
+                          />
+                        ) : (
+                          <p className={styles.imageStatus}>
+                            {message.imageStatus === "error"
+                              ? "Не удалось загрузить изображение."
+                              : message.imageStatus === "canceled"
+                                ? "Создание изображения отменено."
+                                : "Подготавливаю изображение…"}
+                          </p>
+                        )}
+                        {message.imageStatus === "ready" &&
+                          message.image.downloadName && (
+                            <figcaption>
+                              <a
+                                href={
+                                  publicAssetUrl(message.image.src) ??
+                                  message.image.src
+                                }
+                                download={message.image.downloadName}
+                              >
+                                <Download aria-hidden="true" />
+                                <span>Скачать изображение</span>
+                              </a>
+                            </figcaption>
+                          )}
+                      </figure>
+                    )}
                   </motion.article>
                 ))}
                 {phase === "conversationComplete" && (
@@ -135,10 +248,25 @@ export function AIStudioApp() {
             )}
           </div>
 
+          {(playbackStatus || canCancelPlayback) && (
+            <div className={styles.playbackStatus}>
+              <p role="status" aria-live="polite">
+                {playbackStatus}
+              </p>
+              {canCancelPlayback && (
+                <button type="button" onClick={cancelCurrentOperation}>
+                  <X aria-hidden="true" />
+                  <span>Отменить</span>
+                </button>
+              )}
+            </div>
+          )}
+
           <ScriptedPromptComposer
             store={store}
             prompt={prompt}
             prefersReducedMotion={prefersReducedMotion}
+            automaticMode={automaticMode}
           />
 
           <p className={styles.notice}>

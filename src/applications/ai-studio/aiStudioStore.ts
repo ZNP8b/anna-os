@@ -2,7 +2,12 @@ import { createStore } from "zustand/vanilla";
 import type { StoreApi } from "zustand/vanilla";
 import type { AppInstanceLifecycle } from "../../windows/appInstanceLifecycle";
 import { demoConversation } from "./conversation";
-import { AI_STUDIO_INPUT_CONFIG } from "./aiStudioConfig";
+import type { PreparedImageMetadata } from "./conversation";
+import {
+  AI_STUDIO_INPUT_CONFIG,
+  AI_STUDIO_PLAYBACK_CONFIG,
+} from "./aiStudioConfig";
+import { publicAssetUrl } from "../../shared/publicAssetUrl";
 
 export type AiStudioPhase =
   | "initialEmpty"
@@ -12,7 +17,6 @@ export type AiStudioPhase =
   | "promptReady"
   | "promptCanceled"
   | "responseStreaming"
-  | "responseCanceled"
   | "imageGenerating"
   | "imageLoading"
   | "turnComplete"
@@ -23,6 +27,9 @@ export type AiStudioMessage = {
   turnId: string;
   role: "user" | "assistant";
   content: string;
+  image?: PreparedImageMetadata;
+  imageStatus?: AiStudioImageStatus;
+  playbackStatus?: "canceled" | "complete";
 };
 
 export type AiStudioImageStatus =
@@ -41,7 +48,7 @@ export type AiStudioSnapshot = {
   phase: AiStudioPhase;
   revealedCount: number;
   totalPromptCodePoints: number;
-  responseStatus: "idle" | "complete" | "canceled";
+  responseStatus: "idle" | "streaming" | "complete" | "canceled";
   responseText: string;
   responseRevealedCount: number;
   turnStatus: "in-progress" | "complete";
@@ -54,10 +61,14 @@ export type AiStudioStoreState = AiStudioSnapshot & {
   revealPrompt: (count?: number) => void;
   deletePromptCodePoints: (count?: number) => void;
   startAutomaticPromptReveal: () => void;
-  submitPrompt: (prefersReducedMotion?: boolean) => void;
+  submitPrompt: (options?: {
+    prefersReducedMotion?: boolean;
+    automaticMode?: boolean;
+  }) => void;
   nextTurn: () => void;
   cancelCurrentOperation: () => void;
   resetConversation: () => void;
+  setReducedMotionPreference: (prefersReducedMotion: boolean) => void;
   getSnapshot: () => AiStudioSnapshot;
 };
 
@@ -108,57 +119,15 @@ function createSnapshot(
   };
 }
 
-function completeSubmittedTurn(
-  getState: StoreApi<AiStudioStoreState>["getState"],
-  setState: StoreApi<AiStudioStoreState>["setState"],
-  operationRevision: number,
-  turnId: string,
-) {
-  const state = getState();
-  if (
-    state.operationRevision !== operationRevision ||
-    state.turnId !== turnId ||
-    state.phase !== "promptReady" ||
-    state.revealedCount !== state.totalPromptCodePoints
-  ) {
-    return;
-  }
-
-  const turn = demoConversation.turns[state.turnIndex];
-  const isFinalTurn = state.turnIndex === demoConversation.turns.length - 1;
-  setState({
-    messages: [
-      ...state.messages,
-      {
-        id: `${turn.id}-user`,
-        turnId: turn.id,
-        role: "user",
-        content: turn.prompt,
-      },
-      {
-        id: `${turn.id}-assistant`,
-        turnId: turn.id,
-        role: "assistant",
-        content: turn.response,
-      },
-    ],
-    revealedCount: 0,
-    phase: isFinalTurn ? "conversationComplete" : "turnComplete",
-    responseStatus: "complete",
-    responseText: turn.response,
-    responseRevealedCount: getCodePointLength(turn.response),
-    turnStatus: "complete",
-    imageStatus: "not-started",
-  });
-
-  if (!isFinalTurn) getState().nextTurn();
-}
-
 export function createAiStudioStore(
   lifecycle: AppInstanceLifecycle,
 ): AiStudioStore {
   const initialLifecycle = lifecycle.getSnapshot();
   let playbackTimer: ReturnType<typeof setTimeout> | null = null;
+  let imageTimeoutTimer: ReturnType<typeof setTimeout> | null = null;
+  let preloadingImage: HTMLImageElement | null = null;
+  let prefersReducedMotion = false;
+  let turnInterruptedByClose = false;
   let disposed = true;
   let unsubscribeLifecycle = () => {};
 
@@ -178,14 +147,309 @@ export function createAiStudioStore(
     }
   }
 
+  function clearImagePreload() {
+    if (imageTimeoutTimer !== null) {
+      clearTimeout(imageTimeoutTimer);
+      imageTimeoutTimer = null;
+    }
+
+    if (!preloadingImage) return;
+    preloadingImage.onload = null;
+    preloadingImage.onerror = null;
+    preloadingImage = null;
+  }
+
   function cancelPlayback() {
     clearPlaybackTimer();
+    clearImagePreload();
   }
 
   function createInitialState(
     getState: StoreApi<AiStudioStoreState>["getState"],
     setState: StoreApi<AiStudioStoreState>["setState"],
   ): AiStudioStoreState {
+    function isCurrentRun(operationRevision: number, turnId: string) {
+      const state = getState();
+      const currentLifecycle = lifecycle.getSnapshot();
+      return (
+        isInstanceActive() &&
+        currentLifecycle.instanceId === initialLifecycle.instanceId &&
+        state.operationRevision === operationRevision &&
+        state.turnId === turnId
+      );
+    }
+
+    function isCurrentImageRun(
+      operationRevision: number,
+      turnId: string,
+      imageId: string,
+    ) {
+      return (
+        isCurrentRun(operationRevision, turnId) &&
+        getState().imageId === imageId
+      );
+    }
+
+    function updateAssistantMessage(
+      turnId: string,
+      update: (message: AiStudioMessage) => AiStudioMessage,
+    ) {
+      const state = getState();
+      setState({
+        messages: state.messages.map((message) =>
+          message.turnId === turnId && message.role === "assistant"
+            ? update(message)
+            : message,
+        ),
+      });
+    }
+
+    function finishTurn(
+      operationRevision: number,
+      turnId: string,
+      imageStatus: AiStudioImageStatus,
+    ) {
+      if (!isCurrentRun(operationRevision, turnId)) return;
+      const state = getState();
+      const isFinalTurn = state.turnIndex === demoConversation.turns.length - 1;
+      updateAssistantMessage(turnId, (message) => ({
+        ...message,
+        playbackStatus: "complete",
+      }));
+      setState({
+        phase: isFinalTurn ? "conversationComplete" : "turnComplete",
+        turnStatus: "complete",
+        imageStatus,
+      });
+      if (!isFinalTurn) getState().nextTurn();
+    }
+
+    function settleImageResource(
+      operationRevision: number,
+      turnId: string,
+      imageId: string,
+      status: "ready" | "error",
+    ) {
+      if (!isCurrentImageRun(operationRevision, turnId, imageId)) return;
+      if (imageTimeoutTimer !== null) {
+        clearTimeout(imageTimeoutTimer);
+        imageTimeoutTimer = null;
+      }
+      if (preloadingImage) {
+        preloadingImage.onload = null;
+        preloadingImage.onerror = null;
+        preloadingImage = null;
+      }
+      setState({ imageStatus: status });
+      if (getState().phase === "imageLoading") {
+        updateAssistantMessage(turnId, (message) => ({
+          ...message,
+          imageStatus: status,
+        }));
+        finishTurn(operationRevision, turnId, status);
+      }
+    }
+
+    function finishImageGeneration(operationRevision: number, turnId: string) {
+      if (!isCurrentRun(operationRevision, turnId)) return;
+      const state = getState();
+      if (state.phase !== "imageGenerating") return;
+      if (state.imageStatus === "loading") {
+        setState({ phase: "imageLoading" });
+        return;
+      }
+      updateAssistantMessage(turnId, (message) => ({
+        ...message,
+        imageStatus: state.imageStatus,
+      }));
+      finishTurn(operationRevision, turnId, state.imageStatus);
+    }
+
+    function preloadImage(
+      operationRevision: number,
+      turnId: string,
+      image: PreparedImageMetadata,
+    ) {
+      if (typeof Image === "undefined") {
+        settleImageResource(operationRevision, turnId, image.id, "error");
+        return;
+      }
+
+      const imageElement = new Image();
+      preloadingImage = imageElement;
+      imageElement.onload = () =>
+        settleImageResource(
+          operationRevision,
+          turnId,
+          image.id,
+          imageElement.naturalWidth > 0 ? "ready" : "error",
+        );
+      imageElement.onerror = () =>
+        settleImageResource(
+          operationRevision,
+          turnId,
+          image.id,
+          "error",
+        );
+      imageTimeoutTimer = setTimeout(
+        () =>
+          settleImageResource(
+            operationRevision,
+            turnId,
+            image.id,
+            "error",
+          ),
+        AI_STUDIO_PLAYBACK_CONFIG.imageLoadTimeoutMs,
+      );
+      imageElement.src = publicAssetUrl(image.src) ?? image.src;
+      if (imageElement.complete) {
+        settleImageResource(
+          operationRevision,
+          turnId,
+          image.id,
+          imageElement.naturalWidth > 0 ? "ready" : "error",
+        );
+      }
+    }
+
+    function beginImageGeneration(operationRevision: number, turnId: string) {
+      if (!isCurrentRun(operationRevision, turnId)) return;
+      const state = getState();
+      const turn = demoConversation.turns[state.turnIndex];
+      if (!turn.image) {
+        finishTurn(operationRevision, turnId, "not-started");
+        return;
+      }
+
+      setState({ phase: "imageGenerating", imageStatus: "loading" });
+      updateAssistantMessage(turnId, (message) => ({
+        ...message,
+        imageStatus: "loading",
+      }));
+      preloadImage(operationRevision, turnId, turn.image);
+
+      if (prefersReducedMotion) {
+        finishImageGeneration(operationRevision, turnId);
+        return;
+      }
+
+      playbackTimer = setTimeout(
+        () => {
+          playbackTimer = null;
+          finishImageGeneration(operationRevision, turnId);
+        },
+        AI_STUDIO_PLAYBACK_CONFIG.generationDelayMs,
+      );
+    }
+
+    function finishResponse(operationRevision: number, turnId: string) {
+      if (!isCurrentRun(operationRevision, turnId)) return;
+      const state = getState();
+      const turn = demoConversation.turns[state.turnIndex];
+      updateAssistantMessage(turnId, (message) => ({
+        ...message,
+        content: turn.response,
+      }));
+      setState({
+        phase: turn.image ? "imageGenerating" : "turnComplete",
+        responseStatus: "complete",
+        responseRevealedCount: getCodePointLength(turn.response),
+        turnStatus: turn.image ? "in-progress" : "complete",
+      });
+      beginImageGeneration(operationRevision, turnId);
+    }
+
+    function revealResponse(operationRevision: number, turnId: string) {
+      if (!isCurrentRun(operationRevision, turnId)) return;
+      const state = getState();
+      if (state.phase !== "responseStreaming") return;
+      const turn = demoConversation.turns[state.turnIndex];
+      const nextCount = Math.min(
+        state.responseRevealedCount +
+          AI_STUDIO_PLAYBACK_CONFIG.responseChunkSize,
+        getCodePointLength(turn.response),
+      );
+      const responsePrefix = Array.from(turn.response)
+        .slice(0, nextCount)
+        .join("");
+      setState({ responseRevealedCount: nextCount });
+      updateAssistantMessage(turnId, (message) => ({
+        ...message,
+        content: responsePrefix,
+      }));
+
+      if (nextCount >= getCodePointLength(turn.response)) {
+        playbackTimer = null;
+        finishResponse(operationRevision, turnId);
+        return;
+      }
+      playbackTimer = setTimeout(
+        () => revealResponse(operationRevision, turnId),
+        AI_STUDIO_PLAYBACK_CONFIG.responseChunkDelayMs,
+      );
+    }
+
+    function startResponseStreaming(
+      operationRevision: number,
+      turnId: string,
+    ) {
+      if (prefersReducedMotion) {
+        const turn = demoConversation.turns[getState().turnIndex];
+        setState({
+          responseStatus: "streaming",
+          responseText: turn.response,
+          responseRevealedCount: getCodePointLength(turn.response),
+        });
+        updateAssistantMessage(turnId, (message) => ({
+          ...message,
+          content: turn.response,
+        }));
+        finishResponse(operationRevision, turnId);
+        return;
+      }
+
+      playbackTimer = setTimeout(
+        () => revealResponse(operationRevision, turnId),
+        AI_STUDIO_PLAYBACK_CONFIG.responseChunkDelayMs,
+      );
+    }
+
+    function submitPreparedTurn(
+      operationRevision: number,
+      turnIndex: number,
+    ) {
+      const state = getState();
+      const turn = demoConversation.turns[turnIndex];
+      setState({
+        operationRevision,
+        phase: "responseStreaming",
+        revealedCount: 0,
+        responseStatus: "streaming",
+        responseText: turn.response,
+        responseRevealedCount: 0,
+        turnStatus: "in-progress",
+        imageStatus: "not-started",
+        messages: [
+          ...state.messages,
+          {
+            id: `${turn.id}-user`,
+            turnId: turn.id,
+            role: "user",
+            content: turn.prompt,
+          },
+          {
+            id: `${turn.id}-assistant`,
+            turnId: turn.id,
+            role: "assistant",
+            content: "",
+            image: turn.image,
+            imageStatus: turn.image ? "not-started" : undefined,
+          },
+        ],
+      });
+      startResponseStreaming(operationRevision, turn.id);
+    }
+
     return {
       ...createSnapshot(initialLifecycle.instanceId, INITIAL_SNAPSHOT),
       messages: [],
@@ -193,11 +457,10 @@ export function createAiStudioStore(
         if (!isInstanceActive()) return;
         const state = getState();
         if (
-          state.phase === "promptAutoRevealing" ||
-          state.phase === "promptCompleting" ||
-          state.phase === "promptCanceled" ||
-          state.phase === "turnComplete" ||
-          state.phase === "conversationComplete"
+          state.phase !== "initialEmpty" &&
+          state.phase !== "promptPartial" &&
+          state.phase !== "promptReady" &&
+          state.phase !== "promptCanceled"
         ) {
           return;
         }
@@ -219,10 +482,10 @@ export function createAiStudioStore(
         if (!isInstanceActive()) return;
         const state = getState();
         if (
-          state.phase === "promptAutoRevealing" ||
-          state.phase === "promptCompleting" ||
-          state.phase === "turnComplete" ||
-          state.phase === "conversationComplete"
+          state.phase !== "initialEmpty" &&
+          state.phase !== "promptPartial" &&
+          state.phase !== "promptReady" &&
+          state.phase !== "promptCanceled"
         ) {
           return;
         }
@@ -250,8 +513,16 @@ export function createAiStudioStore(
         cancelPlayback();
         const operationRevision = state.operationRevision + 1;
         const turnId = state.turnId;
+        if (prefersReducedMotion) {
+          setState({
+            operationRevision,
+            revealedCount: state.totalPromptCodePoints,
+            phase: "promptReady",
+          });
+          return;
+        }
+
         setState({
-          ...state,
           operationRevision,
           phase: "promptAutoRevealing",
         });
@@ -292,47 +563,44 @@ export function createAiStudioStore(
           AI_STUDIO_INPUT_CONFIG.automaticRevealDelayMs,
         );
       },
-      submitPrompt: (prefersReducedMotion = false) => {
+      submitPrompt: (options = {}) => {
         if (!isInstanceActive()) return;
         const state = getState();
+        const reduceMotion =
+          options.prefersReducedMotion ?? prefersReducedMotion;
         if (
           state.revealedCount === 0 ||
           state.phase === "promptAutoRevealing" ||
-          state.phase === "promptCanceled" ||
           state.phase === "turnComplete" ||
           state.phase === "conversationComplete"
         ) {
           return;
         }
-
-        const turn = demoConversation.turns[state.turnIndex];
-        if (state.revealedCount === state.totalPromptCodePoints) {
-          completeSubmittedTurn(
-            getState,
-            setState,
-            state.operationRevision,
-            state.turnId,
-          );
+        if (
+          options.automaticMode &&
+          state.phase !== "promptReady"
+        ) {
           return;
         }
 
+        const turn = demoConversation.turns[state.turnIndex];
         const operationRevision = state.operationRevision + 1;
+        if (state.revealedCount === state.totalPromptCodePoints) {
+          submitPreparedTurn(operationRevision, state.turnIndex);
+          return;
+        }
+
         setState({
           operationRevision,
           phase: "promptCompleting",
         });
 
-        if (prefersReducedMotion) {
+        if (reduceMotion) {
           setState({
             revealedCount: state.totalPromptCodePoints,
             phase: "promptReady",
           });
-          completeSubmittedTurn(
-            getState,
-            setState,
-            operationRevision,
-            turn.id,
-          );
+          submitPreparedTurn(operationRevision, state.turnIndex);
           return;
         }
 
@@ -372,12 +640,7 @@ export function createAiStudioStore(
           if (progress === 1) {
             playbackTimer = null;
             setState({ phase: "promptReady" });
-            completeSubmittedTurn(
-              getState,
-              setState,
-              operationRevision,
-              turn.id,
-            );
+            submitPreparedTurn(operationRevision, state.turnIndex);
             return;
           }
 
@@ -414,6 +677,7 @@ export function createAiStudioStore(
           nextTurn: state.nextTurn,
           cancelCurrentOperation: state.cancelCurrentOperation,
           resetConversation: state.resetConversation,
+          setReducedMotionPreference: state.setReducedMotionPreference,
           getSnapshot: state.getSnapshot,
         });
       },
@@ -424,7 +688,8 @@ export function createAiStudioStore(
           state.phase !== "promptAutoRevealing" &&
           state.phase !== "promptCompleting" &&
           state.phase !== "responseStreaming" &&
-          state.phase !== "imageGenerating"
+          state.phase !== "imageGenerating" &&
+          state.phase !== "imageLoading"
         ) {
           return;
         }
@@ -445,11 +710,22 @@ export function createAiStudioStore(
         }
 
         if (state.phase === "responseStreaming") {
+          updateAssistantMessage(state.turnId, (message) => ({
+            ...message,
+            playbackStatus: "canceled",
+          }));
           setState({
             operationRevision,
-            phase: "responseCanceled",
+            phase:
+              state.turnIndex === demoConversation.turns.length - 1
+                ? "conversationComplete"
+                : "turnComplete",
             responseStatus: "canceled",
+            turnStatus: "complete",
           });
+          if (state.turnIndex < demoConversation.turns.length - 1) {
+            getState().nextTurn();
+          }
           return;
         }
 
@@ -462,6 +738,14 @@ export function createAiStudioStore(
           turnStatus: "complete",
           imageStatus: "canceled",
         });
+        updateAssistantMessage(state.turnId, (message) => ({
+          ...message,
+          imageStatus: message.image ? "canceled" : message.imageStatus,
+          playbackStatus: "canceled",
+        }));
+        if (state.turnIndex < demoConversation.turns.length - 1) {
+          getState().nextTurn();
+        }
       },
       resetConversation: () => {
         if (!isInstanceActive()) return;
@@ -480,8 +764,52 @@ export function createAiStudioStore(
           nextTurn: state.nextTurn,
           cancelCurrentOperation: state.cancelCurrentOperation,
           resetConversation: state.resetConversation,
+          setReducedMotionPreference: state.setReducedMotionPreference,
           getSnapshot: state.getSnapshot,
         });
+      },
+      setReducedMotionPreference: (nextPreference) => {
+        prefersReducedMotion = nextPreference;
+        if (!nextPreference) return;
+
+        const state = getState();
+        if (state.phase === "promptAutoRevealing") {
+          clearPlaybackTimer();
+          setState({
+            revealedCount: state.totalPromptCodePoints,
+            phase: "promptReady",
+          });
+          return;
+        }
+
+        if (state.phase === "promptCompleting") {
+          clearPlaybackTimer();
+          setState({
+            revealedCount: state.totalPromptCodePoints,
+            phase: "promptReady",
+          });
+          submitPreparedTurn(state.operationRevision, state.turnIndex);
+          return;
+        }
+
+        if (state.phase === "responseStreaming") {
+          clearPlaybackTimer();
+          const turn = demoConversation.turns[state.turnIndex];
+          setState({
+            responseRevealedCount: getCodePointLength(turn.response),
+          });
+          updateAssistantMessage(state.turnId, (message) => ({
+            ...message,
+            content: turn.response,
+          }));
+          finishResponse(state.operationRevision, state.turnId);
+          return;
+        }
+
+        if (state.phase === "imageGenerating") {
+          clearPlaybackTimer();
+          finishImageGeneration(state.operationRevision, state.turnId);
+        }
       },
       getSnapshot: () => {
         const state = getState();
@@ -514,21 +842,77 @@ export function createAiStudioStore(
       if (!disposed) return;
       disposed = false;
       unsubscribeLifecycle = lifecycle.subscribe(() => {
-        if (!lifecycle.getSnapshot().isClosing) return;
-        cancelPlayback();
         const state = store.getState();
-        const canceledPhase =
-          state.phase === "promptAutoRevealing"
-            ? "promptCanceled"
-            : state.phase === "promptCompleting"
-              ? state.revealedCount === 0
-                ? "initialEmpty"
-                : "promptPartial"
-              : state.phase;
-        store.setState({
-          operationRevision: state.operationRevision + 1,
-          phase: canceledPhase,
-        });
+        if (lifecycle.getSnapshot().isClosing) {
+          cancelPlayback();
+          turnInterruptedByClose =
+            state.phase === "responseStreaming" ||
+            state.phase === "imageGenerating" ||
+            state.phase === "imageLoading";
+          const canceledPhase =
+            state.phase === "promptAutoRevealing"
+              ? "promptCanceled"
+              : state.phase === "promptCompleting"
+                ? state.revealedCount === 0
+                  ? "initialEmpty"
+                  : "promptPartial"
+                : turnInterruptedByClose
+                  ? state.turnIndex === demoConversation.turns.length - 1
+                    ? "conversationComplete"
+                    : "turnComplete"
+                  : state.phase;
+          store.setState({
+            operationRevision: state.operationRevision + 1,
+            phase: canceledPhase,
+            responseStatus:
+              state.phase === "responseStreaming"
+                ? "canceled"
+                : state.responseStatus,
+            turnStatus: turnInterruptedByClose ? "complete" : state.turnStatus,
+            imageStatus:
+              state.phase === "imageGenerating" ||
+              state.phase === "imageLoading"
+                ? "canceled"
+                : state.imageStatus,
+          });
+          if (state.phase === "responseStreaming") {
+            store.setState({
+              messages: store.getState().messages.map((message) =>
+                message.turnId === state.turnId &&
+                message.role === "assistant"
+                  ? {
+                      ...message,
+                      playbackStatus: "canceled",
+                    }
+                  : message,
+              ),
+            });
+          } else if (
+            state.phase === "imageGenerating" ||
+            state.phase === "imageLoading"
+          ) {
+            store.setState({
+              messages: store.getState().messages.map((message) =>
+                message.turnId === state.turnId &&
+                message.role === "assistant"
+                  ? {
+                      ...message,
+                      imageStatus: message.image ? "canceled" : undefined,
+                    }
+                  : message,
+              ),
+            });
+          }
+          return;
+        }
+
+        if (turnInterruptedByClose) {
+          turnInterruptedByClose = false;
+          const currentState = store.getState();
+          if (currentState.phase === "turnComplete") {
+            currentState.nextTurn();
+          }
+        }
       });
     },
     dispose: () => {

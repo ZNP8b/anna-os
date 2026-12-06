@@ -6,7 +6,7 @@ import type {
   KeyboardEvent,
   ClipboardEvent,
 } from "react";
-import { Send } from "lucide-react";
+import { PenLine, Send, X } from "lucide-react";
 import { useStore } from "zustand";
 import type { AiStudioStore } from "./aiStudioStore";
 import styles from "./AIStudioApp.module.css";
@@ -15,6 +15,7 @@ type Props = {
   store: AiStudioStore;
   prompt: string;
   prefersReducedMotion: boolean;
+  automaticMode: boolean;
 };
 
 function getInputType(event: Event) {
@@ -31,6 +32,7 @@ export function ScriptedPromptComposer({
   store,
   prompt,
   prefersReducedMotion,
+  automaticMode,
 }: Props) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const compositionInProgress = useRef(false);
@@ -46,13 +48,25 @@ export function ScriptedPromptComposer({
     (state) => state.deletePromptCodePoints,
   );
   const submitPrompt = useStore(store, (state) => state.submitPrompt);
+  const startAutomaticPromptReveal = useStore(
+    store,
+    (state) => state.startAutomaticPromptReveal,
+  );
+  const cancelCurrentOperation = useStore(
+    store,
+    (state) => state.cancelCurrentOperation,
+  );
+  const isAutomaticRevealActive = phase === "promptAutoRevealing";
+  const showAutomaticComposer = automaticMode || isAutomaticRevealActive;
   const canSubmit =
     prompt.length > 0 &&
-    phase !== "promptAutoRevealing" &&
-    phase !== "promptCompleting" &&
-    phase !== "promptCanceled" &&
-    phase !== "turnComplete" &&
-    phase !== "conversationComplete";
+    (automaticMode
+      ? phase === "promptReady"
+      : phase === "promptPartial" || phase === "promptReady");
+
+  function submitPreparedPrompt() {
+    submitPrompt({ prefersReducedMotion, automaticMode });
+  }
 
   useLayoutEffect(() => {
     const textarea = textareaRef.current;
@@ -185,7 +199,7 @@ export function ScriptedPromptComposer({
     }
 
     event.preventDefault();
-    submitPrompt(prefersReducedMotion);
+    submitPreparedPrompt();
   }
 
   return (
@@ -193,31 +207,64 @@ export function ScriptedPromptComposer({
       className={styles.composer}
       onSubmit={(event) => {
         event.preventDefault();
-        submitPrompt(prefersReducedMotion);
+        submitPreparedPrompt();
       }}
     >
-      <textarea
-        aria-label="Подготовленный промпт"
-        autoComplete="off"
-        autoCorrect="off"
-        ref={textareaRef}
-        onBeforeInput={handleBeforeInput}
-        onChange={handleChange}
-        onCompositionEnd={handleCompositionEnd}
-        onCompositionStart={handleCompositionStart}
-        onKeyDown={handleKeyDown}
-        onPaste={handlePaste}
-        placeholder="Введите подготовленный промпт"
-        readOnly={
-          phase === "promptAutoRevealing" ||
-          phase === "promptCompleting" ||
-          phase === "promptCanceled" ||
-          phase === "turnComplete" ||
-          phase === "conversationComplete"
-        }
-        rows={2}
-        value={prompt}
-      />
+      {showAutomaticComposer ? (
+        <div className={styles.automaticComposer}>
+          <p aria-hidden="true">{prompt || "Подготовленный промпт"}</p>
+          <div className={styles.automaticActions}>
+            {isAutomaticRevealActive ? (
+              <button
+                className={styles.automaticAction}
+                type="button"
+                onClick={cancelCurrentOperation}
+              >
+                <X aria-hidden="true" />
+                <span>Отменить ввод</span>
+              </button>
+            ) : phase !== "promptReady" &&
+              phase !== "turnComplete" &&
+              phase !== "conversationComplete" &&
+              phase !== "responseStreaming" &&
+              phase !== "imageGenerating" &&
+              phase !== "imageLoading" ? (
+              <button
+                className={styles.automaticAction}
+                type="button"
+                onClick={startAutomaticPromptReveal}
+              >
+                <PenLine aria-hidden="true" />
+                <span>Ввести промпт</span>
+              </button>
+            ) : null}
+          </div>
+        </div>
+      ) : (
+        <textarea
+          aria-label="Подготовленный промпт"
+          autoComplete="off"
+          autoCorrect="off"
+          ref={textareaRef}
+          onBeforeInput={handleBeforeInput}
+          onChange={handleChange}
+          onCompositionEnd={handleCompositionEnd}
+          onCompositionStart={handleCompositionStart}
+          onKeyDown={handleKeyDown}
+          onPaste={handlePaste}
+          placeholder="Введите подготовленный промпт"
+          readOnly={
+            phase === "promptCompleting" ||
+            phase === "turnComplete" ||
+            phase === "conversationComplete" ||
+            phase === "responseStreaming" ||
+            phase === "imageGenerating" ||
+            phase === "imageLoading"
+          }
+          rows={2}
+          value={prompt}
+        />
+      )}
       <button
         type="submit"
         aria-label="Отправить подготовленный промпт"
