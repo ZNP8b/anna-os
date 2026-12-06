@@ -306,7 +306,36 @@ export const portfolio: PortfolioContent = {
   ],
   experience: [],
   education: [],
-  contacts: [],
+  contacts: [
+    {
+      id: "email",
+      label: "Электронная почта",
+      value: "annaosdesign@mail.ru",
+      href: "mailto:annaosdesign@mail.ru",
+      isDemo: false,
+    },
+    {
+      id: "telegram",
+      label: "Telegram",
+      value: "@kirofichi",
+      href: "https://t.me/kirofichi",
+      isDemo: false,
+    },
+    {
+      id: "vkontakte",
+      label: "ВКонтакте",
+      value: "@kkirofich",
+      href: "https://vk.ru/kkirofich",
+      isDemo: false,
+    },
+    {
+      id: "headhunter",
+      label: "HeadHunter",
+      value: "Моё резюме на hh.ru",
+      href: "https://voronezh.hh.ru/resume/4b9e323eff091006360039ed1f6f6b6f736435",
+      isDemo: false,
+    },
+  ],
   socialLinks: [],
   projectCategories: [
     { id: "identity", name: "Айдентика" },

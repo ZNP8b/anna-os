@@ -17,7 +17,9 @@ export function PortfolioRoutePage({ section }: Props) {
   if (section === "about") return <AboutApp navigationMode="standalone" />;
   if (section === "resume") return <ResumeApp />;
   if (section === "works") return <WorksApp navigationMode="standalone" />;
-  if (section === "contacts") return <ContactsApp />;
+  if (section === "contacts") {
+    return <ContactsApp navigationMode="standalone" />;
+  }
 
   const project = portfolio.projects.find((item) => item.slug === slug);
   if (!project) return <NotFoundPage isProjectNotFound />;

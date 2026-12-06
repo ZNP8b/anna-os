@@ -126,7 +126,7 @@ export function createContactsMetadata() {
     title: "Контакты — AnnaOS",
     description: noIndex
       ? "Контактный раздел AnnaOS содержит демонстрационные записи."
-      : "Контактный раздел портфолио AnnaOS.",
+      : "Свяжитесь с Анной по электронной почте, в Telegram или ВКонтакте. Открыта к творческим задачам и сотрудничеству.",
     pathname,
     noIndex,
   });

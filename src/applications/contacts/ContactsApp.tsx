@@ -1,86 +1,147 @@
-import { useState } from "react";
+import { useContext, useState } from "react";
+import {
+  ArrowUpRight,
+  Check,
+  Copy,
+  Mail,
+  Send,
+  type LucideIcon,
+} from "lucide-react";
+import { Link } from "react-router";
+import { AppActionsContext } from "../AppActions";
 import { portfolio } from "../../content/portfolio";
 import styles from "./ContactsApp.module.css";
 
-export function ContactsApp() {
+type Props = {
+  navigationMode?: "window" | "standalone";
+};
+
+const contactIcons: Record<string, LucideIcon> = {
+  email: Mail,
+  telegram: Send,
+};
+
+export function ContactsApp({ navigationMode = "window" }: Props) {
   const [copyStatus, setCopyStatus] = useState("");
+  const [copiedContactId, setCopiedContactId] = useState<string | null>(null);
+  const { onOpenResume } = useContext(AppActionsContext);
   const contacts = portfolio.contacts.filter(
-    (contact) => contact.value !== null,
-  );
-  const socialLinks = portfolio.socialLinks.filter(
-    (socialLink) => socialLink.href !== null,
+    (contact) => contact.value !== null && contact.href !== null,
   );
 
-  async function copyContact(value: string) {
+  async function copyContact(value: string, contactId: string) {
     try {
       if (!navigator.clipboard) {
         throw new Error("Clipboard API недоступен");
       }
 
       await navigator.clipboard.writeText(value);
-      setCopyStatus("Контакт скопирован.");
+      setCopiedContactId(contactId);
+      setCopyStatus("Скопировано");
     } catch {
-      setCopyStatus("Не удалось скопировать контакт. Выделите его вручную.");
+      setCopiedContactId(null);
+      setCopyStatus(
+        "Не удалось скопировать. Выделите контакт и скопируйте вручную.",
+      );
     }
   }
 
   return (
     <article className={styles.page} aria-labelledby="contacts-title">
-      <p className={styles.eyebrow}>04 / Контакт</p>
-      <h1 id="contacts-title">Давайте знакомиться</h1>
-      <p className={styles.introduction}>
-        По вопросам сотрудничества можно будет связаться после добавления
-        согласованных контактных данных.
-      </p>
-
-      {contacts.length > 0 || socialLinks.length > 0 ? (
-        <div className={styles.details}>
-          {contacts.map((contact) => (
-            <section className={styles.contact} key={contact.id}>
-              <h2>{contact.label}</h2>
-              <div className={styles.contactActions}>
-                {contact.href ? (
-                  <a href={contact.href}>{contact.value}</a>
-                ) : (
-                  <span>{contact.value}</span>
-                )}
-                <button
-                  type="button"
-                  onClick={() => copyContact(contact.value ?? "")}
-                >
-                  Скопировать
-                </button>
-              </div>
-            </section>
-          ))}
-          {socialLinks.length > 0 && (
-            <nav aria-label="Социальные и профессиональные ссылки">
-              <h2>Ссылки</h2>
-              <ul>
-                {socialLinks.map((socialLink) => (
-                  <li key={socialLink.id}>
-                    <a
-                      href={socialLink.href ?? undefined}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      {socialLink.label} <span aria-hidden="true">↗</span>
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          )}
-        </div>
-      ) : (
-        <p className={styles.pending}>
-          Контактные данные и ссылки будут добавлены после согласования.
+      <header className={styles.intro}>
+        <p className={styles.eyebrow}>Будем на связи</p>
+        <h1 id="contacts-title">Давайте знакомиться!</h1>
+        <p className={styles.introduction}>
+          Открыта к новым творческим задачам и сотрудничеству. Буду рада
+          обсудить ваши идеи, проекты и предложения
         </p>
-      )}
+        <span className={styles.flower} aria-hidden="true">✿</span>
+      </header>
+
+      <section className={styles.details} aria-label="Способы связи">
+        {contacts.map((contact) => {
+          const Icon = contactIcons[contact.id];
+          const isExternal = contact.href?.startsWith("https://");
+          const isCopyable =
+            contact.id === "email" || contact.id === "telegram";
+
+          return (
+            <div className={styles.contact} key={contact.id}>
+              <span className={styles.icon} aria-hidden="true">
+                {Icon ? (
+                  <Icon size={21} strokeWidth={1.8} />
+                ) : (
+                  <span className={styles.brandMark}>
+                    {contact.id === "vkontakte" ? "vk" : "hh"}
+                  </span>
+                )}
+              </span>
+              <a
+                className={styles.contactLink}
+                href={contact.href ?? undefined}
+                target={isExternal ? "_blank" : undefined}
+                rel={isExternal ? "noopener noreferrer" : undefined}
+              >
+                <span className={styles.contactLabel}>{contact.label}</span>
+                <span className={styles.contactValue}>{contact.value}</span>
+                <ArrowUpRight
+                  className={styles.externalIcon}
+                  size={18}
+                  aria-hidden="true"
+                />
+              </a>
+              {isCopyable && (
+                <button
+                  className={styles.copyButton}
+                  type="button"
+                  aria-label={`Скопировать ${contact.label.toLowerCase()}`}
+                  onClick={() =>
+                    copyContact(contact.value ?? "", contact.id)
+                  }
+                >
+                  {copiedContactId === contact.id ? (
+                    <Check size={18} aria-hidden="true" />
+                  ) : (
+                    <Copy size={18} aria-hidden="true" />
+                  )}
+                  <span className={styles.copyLabel}>
+                    {copiedContactId === contact.id
+                      ? "Скопировано"
+                      : "Копировать"}
+                  </span>
+                </button>
+              )}
+            </div>
+          );
+        })}
+      </section>
 
       <p className={styles.status} aria-live="polite" aria-atomic="true">
         {copyStatus}
       </p>
+
+      <nav className={styles.resume} aria-label="Резюме AnnaOS">
+        <span className={styles.resumeMark} aria-hidden="true">CV</span>
+        <span className={styles.resumeCopy}>
+          <strong>Моё резюме</strong>
+          <span>Профессиональные навыки и образование</span>
+        </span>
+        {navigationMode === "standalone" ? (
+          <Link className={styles.resumeLink} to="/resume">
+            <span className={styles.visuallyHidden}>Открыть резюме AnnaOS</span>
+            <ArrowUpRight size={20} aria-hidden="true" />
+          </Link>
+        ) : (
+          <button
+            className={styles.resumeLink}
+            type="button"
+            aria-label="Открыть резюме AnnaOS"
+            onClick={onOpenResume}
+          >
+            <ArrowUpRight size={20} aria-hidden="true" />
+          </button>
+        )}
+      </nav>
     </article>
   );
 }
