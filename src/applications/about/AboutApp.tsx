@@ -4,7 +4,7 @@ import {
   Image,
   Lightbulb,
   PenLine,
-  PenTool,
+  Pencil,
   Search,
   Sparkles,
   type LucideIcon,
@@ -23,7 +23,7 @@ const processIcons: LucideIcon[] = [Search, Lightbulb, PenLine, Check];
 
 const toolIcons: Record<string, LucideIcon> = {
   "image-generators": Sparkles,
-  "graphics-tablet": PenTool,
+  "graphics-tablet": Pencil,
 };
 
 const toolMarks: Record<string, string> = {
