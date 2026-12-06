@@ -346,6 +346,7 @@ export function WindowFrame({
                   lifecycle={instance.lifecycle}
                   actions={{
                     onOpenWorks: () => getState().open("works"),
+                    onOpenResume: () => getState().open("resume"),
                     onOpenContacts: () => getState().open("contacts"),
                   }}
                 />

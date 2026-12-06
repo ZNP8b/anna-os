@@ -9,6 +9,7 @@ type Props = {
   lifecycle: AppInstanceLifecycle;
   actions: {
     onOpenWorks: () => void;
+    onOpenResume: () => void;
     onOpenContacts: () => void;
   };
 };

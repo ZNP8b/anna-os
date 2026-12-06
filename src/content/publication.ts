@@ -1,23 +1,6 @@
 import { portfolio } from "./portfolio";
 import type { Project } from "./types";
 
-function profileHasVisibleContent(): boolean {
-  const { profile } = portfolio;
-
-  return Boolean(
-    profile.name ||
-      profile.specialization ||
-      profile.introduction ||
-      profile.biography ||
-      profile.approach ||
-      profile.image ||
-      profile.interests.length ||
-      portfolio.disciplines.length ||
-      portfolio.skills.length ||
-      portfolio.tools.length,
-  );
-}
-
 export function projectHasVisibleDemo(project: Project): boolean {
   return (
     project.isDemo ||
@@ -34,10 +17,7 @@ export function routeHasVisibleDemo(
   slug?: string,
 ): boolean {
   if (pathname === "/about") {
-    return (
-      (portfolio.profile.image?.isDemo ?? false) ||
-      (portfolio.isDemo && profileHasVisibleContent())
-    );
+    return portfolio.profile.image?.isDemo ?? false;
   }
 
   if (pathname === "/resume") {

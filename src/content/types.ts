@@ -2,9 +2,18 @@ export type Profile = {
   name: string | null;
   specialization: string | null;
   introduction: string | null;
-  biography: string | null;
-  approach: string | null;
-  interests: string[];
+  biography: string[] | null;
+  designPhilosophy: {
+    quote: string;
+    description: string;
+  };
+  workProcess: {
+    id: string;
+    title: string;
+    description: string;
+  }[];
+  valuesDescription: string[];
+  values: string[];
   image: ProjectImage | null;
 };
 
@@ -36,6 +45,7 @@ export type Skill = {
 export type Tool = {
   id: string;
   name: string;
+  description: string;
 };
 
 export type Contact = {
