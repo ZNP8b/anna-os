@@ -10,8 +10,8 @@ import {
   Type,
 } from "lucide-react";
 import { useAppInstanceLifecycleSource } from "../AppInstanceContext";
-import { PhotoshopDesignCard } from "./PhotoshopDesignCard";
-import type { PhotoshopCardVisibility } from "./PhotoshopDesignCard";
+import { CreamAdvertisingCard } from "../cream-advertising/CreamAdvertisingCard";
+import type { CreamAdvertisingCardVisibility } from "../cream-advertising/CreamAdvertisingCard";
 import {
   createPhotoshopPlayback,
   type PhotoshopPlaybackStage,
@@ -87,7 +87,7 @@ export function PhotoshopApp() {
     };
   }, [playback]);
 
-  const visibility: PhotoshopCardVisibility = {
+  const visibility: CreamAdvertisingCardVisibility = {
     headline: stageOrder[snapshot.stage] >= stageOrder.headline,
     benefits: stageOrder[snapshot.stage] >= stageOrder.benefits,
     accents: stageOrder[snapshot.stage] >= stageOrder.accents,
@@ -150,7 +150,7 @@ export function PhotoshopApp() {
         </div>
 
         <main className={styles.workspace} aria-label="Рабочая область">
-          <PhotoshopDesignCard
+          <CreamAdvertisingCard
             visibility={visibility}
             prefersReducedMotion={prefersReducedMotion}
           />

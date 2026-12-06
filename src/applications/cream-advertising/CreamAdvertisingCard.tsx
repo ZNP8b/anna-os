@@ -1,9 +1,9 @@
 import { AnimatePresence, motion } from "motion/react";
 import { publicAssetUrl } from "../../shared/publicAssetUrl";
-import { PHOTOSHOP_PLAYBACK_TIMING } from "./photoshopConfig";
-import styles from "./PhotoshopDesignCard.module.css";
+import { CREAM_ADVERTISING_TIMING } from "./creamAdvertisingConfig";
+import styles from "./CreamAdvertisingCard.module.css";
 
-export type PhotoshopCardVisibility = {
+export type CreamAdvertisingCardVisibility = {
   headline: boolean;
   benefits: boolean;
   accents: boolean;
@@ -11,7 +11,7 @@ export type PhotoshopCardVisibility = {
 };
 
 type Props = {
-  visibility: PhotoshopCardVisibility;
+  visibility: CreamAdvertisingCardVisibility;
   prefersReducedMotion: boolean;
 };
 
@@ -19,14 +19,14 @@ const creamImage = publicAssetUrl(
   "/assets/portfolio/ai-studio/cream-product-refinement-02.webp",
 );
 
-export function PhotoshopDesignCard({
+export function CreamAdvertisingCard({
   visibility,
   prefersReducedMotion,
 }: Props) {
   const revealTransition = {
     duration: prefersReducedMotion
       ? 0
-      : PHOTOSHOP_PLAYBACK_TIMING.revealDurationSeconds,
+      : CREAM_ADVERTISING_TIMING.revealDurationSeconds,
     ease: "easeOut" as const,
   };
 
@@ -50,7 +50,7 @@ export function PhotoshopDesignCard({
               transition={{
                 duration: prefersReducedMotion
                   ? 0
-                  : PHOTOSHOP_PLAYBACK_TIMING.washDurationSeconds,
+                  : CREAM_ADVERTISING_TIMING.washDurationSeconds,
                 ease: "easeOut",
               }}
             />
@@ -68,7 +68,7 @@ export function PhotoshopDesignCard({
                   transition: {
                     duration: prefersReducedMotion
                       ? 0
-                      : PHOTOSHOP_PLAYBACK_TIMING.exitDurationSeconds,
+                      : CREAM_ADVERTISING_TIMING.exitDurationSeconds,
                   },
                 }}
                 transition={revealTransition}
@@ -97,7 +97,7 @@ export function PhotoshopDesignCard({
                   transition: {
                     duration: prefersReducedMotion
                       ? 0
-                      : PHOTOSHOP_PLAYBACK_TIMING.exitDurationSeconds,
+                      : CREAM_ADVERTISING_TIMING.exitDurationSeconds,
                   },
                 }}
                 transition={revealTransition}
@@ -121,11 +121,11 @@ export function PhotoshopDesignCard({
                       transition={{
                         duration: prefersReducedMotion
                           ? 0
-                          : PHOTOSHOP_PLAYBACK_TIMING.benefitLineDurationSeconds,
+                          : CREAM_ADVERTISING_TIMING.benefitLineDurationSeconds,
                         delay: prefersReducedMotion
                           ? 0
                           : index *
-                            PHOTOSHOP_PLAYBACK_TIMING.benefitLineStaggerSeconds,
+                            CREAM_ADVERTISING_TIMING.benefitLineStaggerSeconds,
                         ease: "easeOut",
                       }}
                     >
@@ -150,7 +150,7 @@ export function PhotoshopDesignCard({
                 transition: {
                   duration: prefersReducedMotion
                     ? 0
-                    : PHOTOSHOP_PLAYBACK_TIMING.exitDurationSeconds,
+                    : CREAM_ADVERTISING_TIMING.exitDurationSeconds,
                 },
               }}
               transition={revealTransition}
@@ -173,7 +173,7 @@ export function PhotoshopDesignCard({
                 transition: {
                   duration: prefersReducedMotion
                     ? 0
-                    : PHOTOSHOP_PLAYBACK_TIMING.exitDurationSeconds,
+                  : CREAM_ADVERTISING_TIMING.exitDurationSeconds,
                 },
               }}
               transition={revealTransition}

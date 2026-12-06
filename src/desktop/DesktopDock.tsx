@@ -8,6 +8,7 @@ import {
   useSpring,
   useTransform,
 } from "motion/react";
+import { Globe, type LucideIcon } from "lucide-react";
 import type { MotionValue } from "motion/react";
 import { appRegistry } from "../windows/appRegistry";
 import type { AppId } from "../windows/types";
@@ -21,13 +22,15 @@ type DockApp = {
   appId?: AppId;
   name: string;
   mark: string;
+  Icon?: LucideIcon;
   tone:
     | "photoshop"
     | "illustrator"
     | "indesign"
     | "figma"
     | "aiStudio"
-    | "pdf";
+    | "pdf"
+    | "browser";
 };
 
 type DockSlotMetrics = {
@@ -61,6 +64,13 @@ const dockApps: DockApp[] = [
   { name: "Figma", mark: "Fg", tone: "figma" },
   { appId: "aiStudio", name: "AI Studio", mark: "AI", tone: "aiStudio" },
   { name: "PDF Reader", mark: "PDF", tone: "pdf" },
+  {
+    appId: "browser",
+    name: "Browser",
+    mark: "",
+    Icon: Globe,
+    tone: "browser",
+  },
 ];
 
 function getTargetScale(
@@ -248,6 +258,11 @@ export function DesktopDock({
     ([x, y, active]) =>
       getTargetScale(x, y, active, metricsRef.current, 5),
   );
+  const sizeTarget6 = useTransform<number, number>(
+    [pointerX, pointerY, pointerActive],
+    ([x, y, active]) =>
+      getTargetScale(x, y, active, metricsRef.current, 6),
+  );
 
   const scale0 = useSpring(sizeTarget0, MAGNIFICATION.spring);
   const scale1 = useSpring(sizeTarget1, MAGNIFICATION.spring);
@@ -255,7 +270,8 @@ export function DesktopDock({
   const scale3 = useSpring(sizeTarget3, MAGNIFICATION.spring);
   const scale4 = useSpring(sizeTarget4, MAGNIFICATION.spring);
   const scale5 = useSpring(sizeTarget5, MAGNIFICATION.spring);
-  const scales = [scale0, scale1, scale2, scale3, scale4, scale5];
+  const scale6 = useSpring(sizeTarget6, MAGNIFICATION.spring);
+  const scales = [scale0, scale1, scale2, scale3, scale4, scale5, scale6];
 
   const offset0 = useTransform<number, number>(scales, (values) =>
     getItemOffset(values, 0, metricsRef.current),
@@ -275,7 +291,18 @@ export function DesktopDock({
   const offset5 = useTransform<number, number>(scales, (values) =>
     getItemOffset(values, 5, metricsRef.current),
   );
-  const offsets = [offset0, offset1, offset2, offset3, offset4, offset5];
+  const offset6 = useTransform<number, number>(scales, (values) =>
+    getItemOffset(values, 6, metricsRef.current),
+  );
+  const offsets = [
+    offset0,
+    offset1,
+    offset2,
+    offset3,
+    offset4,
+    offset5,
+    offset6,
+  ];
 
   useEffect(() => {
     if (!interactive || !magnificationEnabled) {
@@ -324,6 +351,7 @@ export function DesktopDock({
                 appId={app.appId}
                 name={name}
                 mark={app.mark}
+                Icon={app.Icon}
                 tone={app.tone}
                 offset={offsets[index]}
                 scale={scales[index]}
@@ -351,6 +379,7 @@ function RegisteredDockItem({
   appId,
   name,
   mark,
+  Icon,
   tone,
   offset,
   scale,
@@ -358,6 +387,7 @@ function RegisteredDockItem({
   appId: AppId;
   name: string;
   mark: string;
+  Icon?: LucideIcon;
   tone: DockApp["tone"];
   offset: MotionValue<number>;
   scale: MotionValue<number>;
@@ -412,7 +442,7 @@ function RegisteredDockItem({
       whileTap={{ filter: "brightness(0.82)" }}
       onClick={handleClick}
     >
-      {mark}
+      {Icon ? <Icon aria-hidden="true" /> : mark}
       <span className={styles.tooltip} role="tooltip">
         {name}
       </span>

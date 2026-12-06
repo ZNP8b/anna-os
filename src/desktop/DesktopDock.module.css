@@ -3,14 +3,14 @@
   display: grid;
   width: max-content;
   max-width: min(580px, calc(100% - 2rem));
-  grid-template-columns: repeat(6, var(--dock-icon-size));
+  grid-template-columns: repeat(7, var(--dock-icon-size));
   align-items: center;
   justify-items: stretch;
-  gap: clamp(0.3rem, 2.2vw, 1.6rem);
+  gap: clamp(0.3rem, 1.1vw, 1rem);
   align-self: center;
   justify-self: center;
   margin: 0;
-  padding: clamp(0.45rem, 1vw, 0.65rem) clamp(0.55rem, 1.5vw, 1.2rem);
+  padding: clamp(0.45rem, 1vw, 0.65rem) clamp(0.45rem, 1.2vw, 1rem);
   border-radius: var(--radius-dock);
   background: var(--color-surface);
   box-shadow: var(--shadow-dock);
@@ -143,6 +143,17 @@
   color: #c34b49;
 }
 
+.browser {
+  background: #e8f0ff;
+  color: #1762d5;
+}
+
+.browser svg {
+  width: 30px;
+  height: 30px;
+  stroke-width: 1.8;
+}
+
 @media (max-width: 900px) {
   .app {
     font-size: 1.5rem;
@@ -153,10 +164,10 @@
   .dock {
     --dock-icon-size: 2.375rem;
     --radius-dock-icon: 0.375rem;
-    max-width: calc(100% - var(--space-4));
-    grid-template-columns: repeat(6, var(--dock-icon-size));
-    gap: var(--space-1);
-    padding: var(--space-2);
+    max-width: 100%;
+    grid-template-columns: repeat(7, var(--dock-icon-size));
+    gap: 3px;
+    padding: var(--space-2) 6px;
     border-radius: 0.75rem;
   }
 

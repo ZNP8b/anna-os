@@ -1,0 +1,344 @@
+.app {
+  container-type: inline-size;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  color: #242936;
+}
+
+.browserChrome {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  border-bottom: 1px solid #e8eaf0;
+  background: #f7f8fb;
+}
+
+.tabBar {
+  display: flex;
+  height: 37px;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border-bottom: 1px solid #e8eaf0;
+}
+
+.tab {
+  display: flex;
+  width: min(310px, 75%);
+  height: 29px;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid #e4e6ed;
+  border-bottom-color: #fff;
+  border-radius: 7px 7px 0 0;
+  background: #fff;
+  color: #485061;
+  font-size: 0.75rem;
+}
+
+.tab svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: #6582db;
+}
+
+.tab span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tabCloseMark,
+.chromeMenuMark {
+  color: #9298a6;
+  font-size: 1.125rem;
+  line-height: 1;
+}
+
+.addressBar {
+  display: flex;
+  min-height: 42px;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
+}
+
+.navigationMarks {
+  display: flex;
+  flex: none;
+  gap: var(--space-2);
+  color: #a4a9b5;
+}
+
+.navigationMarks svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 1.8;
+}
+
+.address {
+  display: flex;
+  min-width: 0;
+  height: 28px;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid #e5e7ee;
+  border-radius: 7px;
+  background: #fff;
+  color: #747b89;
+  font-size: 0.75rem;
+}
+
+.address svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  color: #8290a4;
+}
+
+.address span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chromeMenuMark {
+  flex: none;
+  letter-spacing: 0.08em;
+}
+
+.loadingTrack {
+  position: absolute;
+  right: 0;
+  bottom: -1px;
+  left: 0;
+  height: 2px;
+  overflow: hidden;
+  background: #e7edff;
+}
+
+.loadingTrack span {
+  display: block;
+  width: 35%;
+  height: 100%;
+  background: #5578ed;
+  animation: loading-sweep 750ms ease-out forwards;
+}
+
+.pageViewport {
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  background: #f5f6f8;
+  scrollbar-gutter: stable;
+}
+
+.pageContent {
+  width: min(100%, 1120px);
+  min-height: 100%;
+  margin: 0 auto;
+  padding: clamp(16px, 3cqi, 32px);
+  background: #fff;
+}
+
+.marketHeader {
+  display: flex;
+  min-height: 52px;
+  align-items: center;
+  gap: var(--space-4);
+  padding-bottom: var(--space-4);
+  border-bottom: 1px solid #edf0f4;
+}
+
+.demoWordmark {
+  flex: none;
+  color: #1762d5;
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.08em;
+  line-height: 1;
+}
+
+.decorativeSearch {
+  display: flex;
+  height: 38px;
+  min-width: 0;
+  flex: 1;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid #b9c9e6;
+  border-radius: 8px;
+  background: #fff;
+  color: #9298a5;
+  font-size: 0.8125rem;
+}
+
+.decorativeSearch svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  color: #6787c9;
+}
+
+.demoBadge {
+  flex: none;
+  padding: 6px 9px;
+  border-radius: 999px;
+  background: #f0ecf4;
+  color: #6b5b79;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.breadcrumbs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 22px 0 12px;
+  color: #828895;
+  font-size: 0.75rem;
+}
+
+.productTitle {
+  margin: 0 0 22px;
+  color: #242936;
+  font-size: clamp(1.25rem, 2.2cqi, 1.75rem);
+  font-weight: 650;
+  line-height: 1.2;
+}
+
+.productLayout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(220px, 0.7fr);
+  align-items: start;
+  gap: clamp(20px, 3cqi, 36px);
+}
+
+.advertisingCard {
+  width: min(100%, 560px);
+  aspect-ratio: 3 / 4;
+  justify-self: center;
+}
+
+.productInfo {
+  padding: 20px;
+  border: 1px solid #e8ebf0;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.infoEyebrow {
+  margin: 0 0 9px;
+  color: #71819e;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.productInfo h2 {
+  margin: 0 0 10px;
+  font-size: 1.05rem;
+  font-weight: 650;
+}
+
+.productInfo p:not(.infoEyebrow) {
+  margin: 0;
+  color: #687080;
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+.infoNote {
+  margin-top: 20px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #f6f4f8;
+  color: #6e6477;
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+@keyframes loading-sweep {
+  from {
+    transform: translateX(-105%);
+  }
+
+  to {
+    transform: translateX(290%);
+  }
+}
+
+@container (max-width: 680px) {
+  .pageContent {
+    padding: 16px;
+  }
+
+  .marketHeader {
+    min-height: 46px;
+    gap: 12px;
+    padding-bottom: 12px;
+  }
+
+  .demoWordmark {
+    font-size: 1.5rem;
+  }
+
+  .demoBadge {
+    padding: 6px 8px;
+  }
+
+  .productLayout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+  }
+
+  .advertisingCard {
+    width: min(100%, 460px);
+  }
+}
+
+@container (max-width: 420px) {
+  .pageContent {
+    padding: 14px 12px;
+  }
+
+  .decorativeSearch {
+    height: 34px;
+    font-size: 0.75rem;
+  }
+
+  .breadcrumbs {
+    margin-top: 16px;
+    font-size: 0.6875rem;
+  }
+
+  .productTitle {
+    margin-bottom: 16px;
+  }
+
+  .productInfo {
+    padding: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loadingTrack span {
+    animation: none;
+    transform: none;
+  }
+}

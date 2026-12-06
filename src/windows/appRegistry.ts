@@ -2,6 +2,7 @@ import {
   BookOpen,
   Bot,
   BriefcaseBusiness,
+  Globe,
   Mail,
   Layers3,
   UserRound,
@@ -15,6 +16,7 @@ import { ContactsApp } from "../applications/contacts/ContactsApp";
 import { ResumeApp } from "../applications/resume/ResumeApp";
 import { WorksApp } from "../applications/works/WorksApp";
 import { PhotoshopApp } from "../applications/photoshop/PhotoshopApp";
+import { BrowserApp } from "../applications/browser/BrowserApp";
 
 export type AppDefinition = {
   title: string;
@@ -76,6 +78,14 @@ export const appRegistry = {
     contentLayout: "application",
     initialBounds: { x: 88, y: 28, width: 1100, height: 750 },
     minimumSize: { width: 360, height: 320 },
+  },
+  browser: {
+    title: "Browser",
+    Icon: Globe,
+    Component: BrowserApp,
+    contentLayout: "application",
+    initialBounds: { x: 72, y: 24, width: 1200, height: 800 },
+    minimumSize: { width: 480, height: 360 },
   },
 } satisfies Record<string, AppDefinition>;
 
